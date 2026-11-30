@@ -178,6 +178,16 @@ Static site in `web/`, deployed by the **Cloudflare Worker `readrrapp`** on ever
 - Local preview: `python3 -m http.server 8765 --directory web`, then open http://localhost:8765
   (the iOS simulator's Safari can open the same URL for phone checks).
 
+### Marketing (2026-12-01)
+- [ ] **Reel 01 — iPhone beta launch.** Brief + script + rules in
+      [`marketing/reel-01-beta.md`](marketing/reel-01-beta.md). Make it with the Creatify Ad
+      Agent plugin (installed at user scope: `creatify-ad-agent@creatify-ad-agent`; its MCP server is
+      `api.creatify.ai/ad_agent/mcp` and loads in a new session). Needs: app screen recordings, and a
+      decision on showing other users' content (permission, own account only, or blur).
+- Strategy: launch city by city (swaps need local density); lead with the feed nationally;
+  Instagram bio link → readrr.app; local Bookstagram + book clubs; QR posters in libraries,
+  bookshops, cafés.
+
 ### P2 — retention (first real feature investment)
 - [x] **Wishlist match alerts ⭐ — BUILT (code + migration 018 applied).** When a swap post is
       created, readers who have that book on their want-to-read shelf within 25 mi get a push +
