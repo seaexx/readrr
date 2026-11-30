@@ -5,7 +5,7 @@ so we can pause cleanly and resume without re-deriving context. Keep it current.
 
 - **Deep feature audit:** [`docs/PROGRESS.md`](docs/PROGRESS.md) (the "what's built" reference).
 - **This file:** the prioritized "what to do next" list.
-- **Last updated:** 2026-11-26
+- **Last updated:** 2026-11-30
 
 ---
 
@@ -37,14 +37,18 @@ CLI-linked and fully migrated; push is provisioned; the app has an app-wide seri
 
 ### P0 — gates putting it in a tester's hands (iOS-first launch)
 - [x] **Apple Developer account** — have it (paid). Google Play deferred (iOS first).
+- [x] **Public TestFlight link live (2026-11-30):** https://testflight.apple.com/join/UjTx8grp — anyone
+      with it can install the beta; readrr.app links to it. Check the public-link tester limit in
+      App Store Connect is high enough.
 - [~] **iOS EAS build** — pipeline works (produced an `.ipa`). It crashed on device because the
       cloud build had no env vars (`.env.local` isn't uploaded); fixed by putting
       `EXPO_PUBLIC_SUPABASE_URL` + `EXPO_PUBLIC_SUPABASE_ANON_KEY` in `eas.json` `env` (all
       profiles). **Rebuild → `eas submit` → TestFlight.** Google Books key left out of git — set it
       as an EAS env var if you want the Google cover fallback in prod (Open Library is primary).
 - [x] **Terms + Privacy live** at readrr.app/terms + /privacy (operator + governing law filled in, #7;
-      footers read "© 2026 Readrr"; Privacy has a "Beta sign-ups on readrr.app" section, 2026-11-26).
-  - [ ] **Legal review** still outstanding — especially the new beta sign-up section.
+      footers read "© 2026 Readrr"; Privacy has a "Sign-ups on readrr.app" section, reworded
+      2026-11-30 for the TestFlight flow and noting Apple runs TestFlight under its own policy).
+  - [ ] **Legal review** still outstanding — especially the sign-ups section.
 - [ ] **Test push + barcode scan on a REAL device** — once the env-fixed build is installed.
 
 ### P1 — correctness / safety before real users
@@ -140,7 +144,7 @@ CLI-linked and fully migrated; push is provisioned; the app has an app-wide seri
       tracks the finger, each page keeps its own list + scroll position.
 - [ ] Verify on device; if any screen still jumps, note which one.
 
-### Website — readrr.app (2026-11-26)
+### Website — readrr.app (2026-11-26, updated 2026-11-30)
 Static site in `web/`, deployed by the **Cloudflare Worker `readrrapp`** on every push to `main`
 (~2 min). Build settings live in the Cloudflare dashboard; the repo has no wrangler config.
 - [x] **Landing page redesign** (PR #8, live): hero copy covers feed + swaps; tap-to-swap shelf toy;
@@ -152,15 +156,27 @@ Static site in `web/`, deployed by the **Cloudflare Worker `readrrapp`** on ever
       if the call fails or takes >15s. Verified end to end on the live site; test rows deleted.
   - See sign-ups: Table Editor → `beta_signups`, or
     `supabase db query --linked "select email, city, phone, postage, created_at from beta_signups order by created_at desc"`
-  - Set `invited_at` when you send someone a TestFlight invite.
+  - Since 2026-11-30 the form is "On Android, or want updates?" (plain email, Android preselected), so
+    rows are mostly Android / updates sign-ups, not invite requests. `invited_at` is optional now.
   - `join-beta` only accepts origins `readrr.app`, `www.readrr.app`, `localhost:8765` (`ALLOWED_ORIGINS`
     in `supabase/functions/join-beta/index.ts`); redeploy with
     `supabase functions deploy join-beta --no-verify-jwt --use-api` after changing it.
+- [x] **Public TestFlight on the page (2026-11-30).** Hero "Get the iPhone beta" and "Join on
+      TestFlight" open the public link on iOS; on other devices the hero scrolls to the join section,
+      which shows a QR code (static inline SVG from `segno`, verified to decode to the link with macOS
+      CoreImage). Join steps describe install TestFlight → Accept → Install → report bugs.
+      If the link changes: update both `tf-link` hrefs and regenerate the QR SVG.
+- [x] **Phone-width spacing fixed (2026-11-30, checked in the iOS simulator's Safari).**
+      `.wrap { padding: 0 16px }` on phones was zeroing every section's vertical padding (now
+      `padding-inline`); the phone mockup's `.note` class was styling the join notes (renamed
+      `.s-note`); list numbers inside the margin; shelf spines fill the width; compact cards;
+      phone-sized feed mockup; Google Fonts no longer block first paint.
 - [ ] **Cloudflare PR preview builds fail** ("missing a preview block"; the non-production deploy
       command has no wrangler config). Production deploys from `main` are fine. Fix: add a
       `wrangler.jsonc` for `readrrapp` serving `web/` (needs the dashboard's Build / Deploy /
       Non-production deploy commands first), or turn off non-production builds.
-- Local preview: `python3 -m http.server 8765 --directory web`, then open http://localhost:8765.
+- Local preview: `python3 -m http.server 8765 --directory web`, then open http://localhost:8765
+  (the iOS simulator's Safari can open the same URL for phone checks).
 
 ### P2 — retention (first real feature investment)
 - [x] **Wishlist match alerts ⭐ — BUILT (code + migration 018 applied).** When a swap post is
