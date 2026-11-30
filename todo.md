@@ -171,7 +171,7 @@ Static site in `web/`, deployed by the **Cloudflare Worker `readrrapp`** on ever
       `padding-inline`); the phone mockup's `.note` class was styling the join notes (renamed
       `.s-note`); list numbers inside the margin; shelf spines fill the width; compact cards;
       phone-sized feed mockup; Google Fonts no longer block first paint.
-- [ ] **Cloudflare PR preview builds fail** ("missing a preview block"; the non-production deploy
+- [-] ⏭ **Not a priority, ignored (2026-11-30):** Cloudflare PR preview builds fail ("missing a preview block"; the non-production deploy
       command has no wrangler config). Production deploys from `main` are fine. Fix: add a
       `wrangler.jsonc` for `readrrapp` serving `web/` (needs the dashboard's Build / Deploy /
       Non-production deploy commands first), or turn off non-production builds.
