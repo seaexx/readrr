@@ -14,7 +14,8 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" /></noscript>
   <style>
     :root {
       --paper: #FFFFFF;
@@ -30,7 +31,7 @@
       --ease: cubic-bezier(.2, .8, .2, 1);
     }
     * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 16px; }
     body {
       margin: 0;
       background: var(--paper);
@@ -123,7 +124,7 @@
     .spine {
       appearance: none; border: 1.5px solid var(--ink); border-radius: 3px 3px 1px 1px;
       padding: 10px 0; margin: 0; cursor: pointer;
-      width: var(--w, 40px); height: var(--h, 130px);
+      flex: 1 1 var(--w, 40px); min-width: 0; max-width: 76px; height: var(--h, 130px);
       background: var(--c, var(--brand));
       color: var(--t, var(--ink));
       font-family: var(--serif); font-size: 14px; font-weight: 600; letter-spacing: .02em;
@@ -280,7 +281,7 @@
     .ask-card { border: 1.2px solid var(--rule); border-radius: 10px; padding: 10px; display: flex; gap: 10px; }
     .ask-card .cover { width: 44px; height: 64px; padding: 4px; }
     .ask-card .cover b { font-size: 9px; }
-    .note { border: 1.2px solid var(--ink); border-radius: 10px; padding: 10px; min-height: 92px; font-family: var(--serif); font-size: 14px; }
+    .s-note { border: 1.2px solid var(--ink); border-radius: 10px; padding: 10px; min-height: 92px; font-family: var(--serif); font-size: 14px; }
     .caret { display: inline-block; width: 1.5px; height: 1em; background: var(--ink); vertical-align: -2px; animation: blink 1s steps(1) infinite; }
     @keyframes blink { 50% { opacity: 0; } }
 
@@ -342,11 +343,11 @@
     .join .label { color: #A3A8AF; }
     .join-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
     .join h2 { margin: 10px 0 28px; font-size: clamp(36px, 5.4vw, 60px); line-height: 1.02; font-weight: 500; letter-spacing: -0.01em; }
-    .join ol { margin: 0 0 28px; padding-left: 1.4em; max-width: 30em; }
+    .join ol { margin: 0 0 28px; padding-left: 2.2em; max-width: 30em; }
     .join li { margin-bottom: 10px; }
     .join li::marker { font-family: var(--mono); color: var(--brand); }
     .join a:not(.btn) { color: var(--brand); }
-    .join .note { margin-top: 20px; color: #A3A8AF; font-size: 16px; max-width: 30em; }
+    .join .note { margin: 16px 0 0; color: #A3A8AF; font-size: 16px; line-height: 1.5; max-width: 30em; }
 
     .form {
       background: #1C2433; border: 1.5px solid var(--paper); border-radius: 12px;
@@ -413,7 +414,12 @@
     }
     @media (max-width: 680px) {
       body { font-size: 18px; }
-      .wrap { padding: 0 16px; }
+      .wrap { padding-inline: 16px; }
+      .mast { padding-block: 16px; }
+      .open { padding-block: 36px 48px; gap: 32px; }
+      .feed { padding-block: 8px 56px; }
+      .between { padding-block: 56px; }
+      .join { padding-block: 56px; }
       .step { grid-template-columns: 1fr; }
       .num { font-size: 64px; margin-bottom: 14px; }
       .step h2, .between h2 { font-size: 27px; }
@@ -422,7 +428,13 @@
       .toy { padding: 16px 14px 14px; box-shadow: 4px 4px 0 var(--ink); }
       .shelf { height: 140px; gap: 4px; padding: 0 6px; }
       .spine { font-size: 12.5px; }
-      .form { padding: 20px; }
+      .form { padding: 20px; box-shadow: 4px 4px 0 var(--brand); }
+      .toy-foot { min-height: 0; }
+      .feed-demo .phone { max-width: 310px; height: 560px; }
+      .card { display: grid; grid-template-columns: 30px 1fr; column-gap: 12px; align-items: start; padding: 16px; }
+      .card .glyph { grid-row: span 2; font-size: 22px; margin: 0; }
+      .card .label { margin-bottom: 4px; }
+      .card p { font-size: 17px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -589,7 +601,7 @@
           <div><b style="font-family:var(--serif);font-size:15px">Persuasion</b><br /><span class="s-mono">Jane Austen · 1.2 mi</span><br /><span class="chip on" style="margin-top:4px">Trade</span></div>
         </div>
         <p class="s-mono" style="margin:0">Add a note</p>
-        <div class="note">I've been after this one for ages. Happy to trade my copy of Emma?<span class="caret"></span></div>
+        <div class="s-note">I've been after this one for ages. Happy to trade my copy of Emma?<span class="caret"></span></div>
         <span class="s-btn" style="margin-top:auto">Send request</span>
       </div>
       <div class="screen">
