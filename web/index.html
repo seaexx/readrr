@@ -363,6 +363,16 @@
     .field input::placeholder { color: #6B7280; }
     .field input:focus { border-color: var(--brand); outline: none; }
     .hint { font-size: 14px; color: #9CA3AF; line-height: 1.4; }
+    .tf-cta { display: grid; gap: 18px; margin-bottom: 28px; }
+    .tf-cta .btn { justify-self: start; border-color: var(--paper); box-shadow: 3px 3px 0 var(--paper); font-size: 16px; }
+    .tf-cta .btn:hover { box-shadow: 4px 4px 0 var(--paper); }
+    .tf-cta .btn:active { box-shadow: 1px 1px 0 var(--paper); }
+    .qr { display: none; align-items: center; gap: 16px; }
+    .qr svg { width: 112px; height: 112px; background: #fff; padding: 8px; border-radius: 8px; flex: none; }
+    .qr p { margin: 0; font-size: 16px; color: #D1D5DB; line-height: 1.45; }
+    .not-ios .qr { display: flex; }
+    .form-head h3 { margin: 0 0 4px; font-size: 26px; font-weight: 500; line-height: 1.15; }
+    .form-head p { margin: 0; font-size: 16px; color: #A3A8AF; line-height: 1.45; }
     .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
     .done-msg { display: none; }
     .form.is-done > :not(.done-msg) { display: none; }
@@ -459,8 +469,8 @@
         <h1>Pass the book on.<em>Share what you're reading. Swap what you've finished.</em></h1>
         <p class="lede">Readrr is a home for readers. Post the book you're reading, see what readers near you can't put down, and swap the ones you've finished in person somewhere public.</p>
         <div class="cta-row">
-          <a class="btn" href="#join">Join the iPhone beta →</a>
-          <span class="plain">Free · takes a minute</span>
+          <a class="btn tf-link" href="https://testflight.apple.com/join/UjTx8grp">Get the iPhone beta →</a>
+          <span class="plain">Free on TestFlight · <a href="#updates">On Android?</a></span>
         </div>
       </div>
 
@@ -645,28 +655,37 @@
           <span class="label">Join the beta</span>
           <h2 id="join-title">Help us test it<br />before everyone else.</h2>
           <ol>
-            <li>Leave the Apple ID email you use on your iPhone.</li>
-            <li>We'll send you a TestFlight invite, Apple's app for trying apps before release.</li>
-            <li>Open the invite on your iPhone, install Readrr, and tell us what breaks.</li>
+            <li>Install <a href="https://apps.apple.com/app/testflight/id899247664">TestFlight</a> from the App Store. It's Apple's free app for trying apps before release.</li>
+            <li>Open our TestFlight link on your iPhone, tap <strong>Accept</strong>, then <strong>Install</strong>.</li>
+            <li>Open Readrr, make an account, and tell us what breaks at <a href="mailto:support@readrr.app">support@readrr.app</a>.</li>
           </ol>
-          <p class="note">On Android? The beta is iPhone only for now. Sign up anyway and we'll tell you when Android is ready.</p>
-          <p class="note">We only use these details to invite you and to let you know when Readrr is ready. See our <a href="/privacy/">privacy policy</a>.</p>
+          <div class="tf-cta">
+            <a class="btn tf-link" href="https://testflight.apple.com/join/UjTx8grp">Join on TestFlight →</a>
+            <div class="qr">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR code for the Readrr TestFlight link" class="segno"><path class="qrline" stroke="#111827" d="M0 0.5h7m1 0h3m1 0h1m1 0h7m1 0h7m-29 1h1m5 0h1m1 0h1m2 0h2m4 0h2m1 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m4 0h3m1 0h2m2 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m4 0h2m2 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m1 0h2m1 0h3m1 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h1m1 0h3m4 0h2m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h1m2 0h1m2 0h1m1 0h3m1 0h1m-21 1h1m1 0h2m1 0h3m9 0h1m1 0h2m1 0h1m2 0h1m1 0h2m-29 1h2m1 0h1m4 0h3m1 0h13m3 0h1m-23 1h3m1 0h2m2 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h2m-28 1h1m1 0h1m5 0h6m1 0h1m3 0h1m3 0h1m4 0h1m-27 1h2m1 0h2m1 0h1m3 0h3m2 0h1m5 0h1m1 0h2m-27 1h3m1 0h1m2 0h1m2 0h3m1 0h2m1 0h1m1 0h1m2 0h1m3 0h3m-29 1h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h3m-26 1h2m4 0h1m1 0h1m2 0h1m1 0h1m2 0h3m2 0h1m2 0h1m-28 1h1m3 0h3m1 0h1m1 0h2m1 0h1m1 0h1m2 0h4m2 0h2m1 0h1m-27 1h2m1 0h1m3 0h1m1 0h6m1 0h1m5 0h1m1 0h3m-28 1h1m2 0h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h3m3 0h4m1 0h1m-20 1h1m3 0h2m1 0h1m2 0h2m2 0h1m4 0h1m-26 1h1m1 0h1m1 0h3m3 0h2m1 0h13m-19 1h1m5 0h1m1 0h5m3 0h5m-29 1h7m1 0h2m1 0h2m1 0h1m1 0h5m1 0h1m1 0h2m1 0h1m-28 1h1m5 0h1m1 0h3m1 0h2m1 0h1m2 0h1m1 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m3 0h3m4 0h2m1 0h5m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h1m2 0h6m3 0h2m1 0h3m2 0h1m-29 1h1m1 0h3m1 0h1m1 0h4m2 0h1m1 0h5m2 0h1m2 0h1m1 0h1m-29 1h1m5 0h1m4 0h2m1 0h1m5 0h1m3 0h2m1 0h1m-28 1h7m1 0h2m1 0h1m2 0h2m2 0h5m2 0h1m1 0h1"/></svg>
+              <p>On a computer? Point your iPhone camera at this code to open the beta.</p>
+            </div>
+          </div>
+          <p class="note">We only use the details you leave in the form to keep you posted about Readrr. See our <a href="/privacy/">privacy policy</a>.</p>
         </div>
 
         <form class="form" id="beta-form" novalidate>
           <div class="done-msg" role="status">
             <span class="label">You're on the list</span>
             <h3>Thanks, we'll be in touch.</h3>
-            <p id="done-detail">Watch your inbox for a TestFlight invite from Apple. It comes to the email you gave us.</p>
+            <p id="done-detail">We'll email you beta news. If you're on an iPhone, you can install the beta now from TestFlight.</p>
+          </div>
+          <div class="form-head" id="updates">
+            <h3>On Android, or want updates?</h3>
+            <p>The beta is iPhone only for now. Leave your email and we'll tell you when Readrr reaches Android, plus the occasional beta update.</p>
           </div>
           <div class="hp" aria-hidden="true">
             <label for="f-website">Leave this empty</label>
             <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
           </div>
           <div class="field">
-            <label for="f-email">Apple ID email</label>
-            <input id="f-email" name="email" type="email" autocomplete="email" placeholder="you@icloud.com" required />
-            <span class="hint">The one on your iPhone, so the TestFlight invite reaches you.</span>
+            <label for="f-email">Email</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
           </div>
           <div class="field">
             <label for="f-city">Where you're based</label>
@@ -675,8 +694,8 @@
           <fieldset class="fieldset">
             <legend>Your phone</legend>
             <div class="choices">
-              <label class="choice"><input type="radio" name="phone" value="iPhone" checked /><span>iPhone</span></label>
-              <label class="choice"><input type="radio" name="phone" value="Android" /><span>Android</span></label>
+              <label class="choice"><input type="radio" name="phone" value="Android" checked /><span>Android</span></label>
+              <label class="choice"><input type="radio" name="phone" value="iPhone" /><span>iPhone</span></label>
             </div>
           </fieldset>
           <fieldset class="fieldset">
@@ -688,7 +707,7 @@
             </div>
           </fieldset>
           <p class="error" id="f-error" role="alert">Please enter a valid email address.</p>
-          <button class="btn" type="submit">Count me in →</button>
+          <button class="btn" type="submit">Keep me posted →</button>
           <div class="sent" id="sent" aria-live="polite">
             We couldn't save that just now. Your email app should open instead, with everything filled in.<br />
             Nothing opened? Send it to <a href="mailto:support@readrr.app">support@readrr.app</a> yourself:
@@ -713,6 +732,17 @@
   <script>
   (function () {
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---------- TestFlight links ---------- */
+    // The TestFlight link only installs on an iPhone/iPad. Elsewhere, show the
+    // QR code and point the hero button at it instead of Apple's dead-end page.
+    var ua = navigator.userAgent;
+    var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (!isIOS) {
+      document.documentElement.classList.add('not-ios');
+      var heroTf = document.querySelector('.open .tf-link');
+      if (heroTf) heroTf.setAttribute('href', '#join');
+    }
 
     /* ---------- Swap toy ---------- */
     // Public-domain titles only. w/h vary so the shelves look hand-filled.
@@ -953,14 +983,14 @@
       var phoneType = (form.querySelector('input[name=phone]:checked') || {}).value || 'iPhone';
       var postage = (form.querySelector('input[name=postage]:checked') || {}).value || '';
       lastBody =
-        'Hi Readrr,\n\nI\'d like to test the app.\n\n' +
-        'Apple ID email (for the TestFlight invite): ' + email + '\n' +
+        'Hi Readrr,\n\nPlease keep me posted about Readrr.\n\n' +
+        'Email: ' + email + '\n' +
         'Where I\'m based: ' + (city || 'not given') + '\n' +
         'Phone: ' + phoneType + '\n' +
         'Would I use postage to swap with readers further away (UK): ' + (postage || 'not answered') + '\n';
       var subject = phoneType === 'Android'
         ? 'Readrr: tell me when Android is ready'
-        : 'Readrr beta: count me in';
+        : 'Readrr: keep me posted';
 
       submitBtn.disabled = true;
       submitBtn.textContent = 'Saving…';
@@ -991,7 +1021,7 @@
           }
         })
         .catch(function () { openMail(subject); })
-        .then(function () { clearTimeout(timer); submitBtn.disabled = false; submitBtn.textContent = 'Count me in →'; });
+        .then(function () { clearTimeout(timer); submitBtn.disabled = false; submitBtn.textContent = 'Keep me posted →'; });
     });
 
     document.getElementById('copy').addEventListener('click', function () {
