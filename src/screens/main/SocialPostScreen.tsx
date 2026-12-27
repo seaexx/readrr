@@ -7,8 +7,6 @@ import {
   TouchableOpacity,
   ScrollView,
   Alert,
-  KeyboardAvoidingView,
-  Platform,
   StyleSheet,
 } from 'react-native';
 import SafeAreaView from '../../components/SafeAreaView';
@@ -19,6 +17,7 @@ import { BookInfo } from '../../services/booksService';
 import { createPost } from '../../services/postsService';
 import { useAuthStore } from '../../store/authStore';
 import { useThemeColors } from '../../theme/colors';
+import KeyboardAvoider from '../../components/KeyboardAvoider';
 
 interface Props {
   navigation: any;
@@ -79,10 +78,7 @@ export default function SocialPostScreen({ navigation }: Props) {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-white dark:bg-gray-900"
-    >
+    <KeyboardAvoider className="flex-1 bg-white dark:bg-gray-900">
       <SafeAreaView className="flex-1">
         <ScrollView className="flex-1" keyboardShouldPersistTaps="handled">
           <View className="px-6 pt-4">
@@ -153,7 +149,7 @@ export default function SocialPostScreen({ navigation }: Props) {
           </View>
         </ScrollView>
       </SafeAreaView>
-    </KeyboardAvoidingView>
+    </KeyboardAvoider>
   );
 }
 

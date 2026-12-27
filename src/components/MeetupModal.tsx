@@ -7,7 +7,6 @@ import {
   TextInput,
   FlatList,
   ScrollView,
-  KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
   Alert,
@@ -19,6 +18,7 @@ import { fonts } from '../theme/fonts';
 import { useThemeColors } from '../theme/colors';
 import { proposeMeetup } from '../services/swapsService';
 import { VenueCategory } from '../models/Swap';
+import KeyboardAvoider from './KeyboardAvoider';
 
 // Unified result type for both Overpass and Nominatim results
 interface VenueResult {
@@ -306,10 +306,7 @@ export default function MeetupModal({
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={handleCancel}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' }}
-      >
+      <KeyboardAvoider style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' }}>
         <View
           style={{
             backgroundColor: ink.isDark ? '#111827' : '#fff',
@@ -505,7 +502,7 @@ export default function MeetupModal({
             </TouchableOpacity>
           </View>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </Modal>
   );
 }

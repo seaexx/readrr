@@ -7,8 +7,6 @@ import {
   ScrollView,
   ActivityIndicator,
   Alert,
-  KeyboardAvoidingView,
-  Platform,
   StyleSheet,
 } from 'react-native';
 import { Image } from 'expo-image';
@@ -21,6 +19,7 @@ import { sanitizeUsername, getUsernameError } from '../../utils/validation';
 import { uploadAvatar } from '../../services/storageService';
 import { compressImage } from '../../utils/imageCompression';
 import { useThemeColors } from '../../theme/colors';
+import KeyboardAvoider from '../../components/KeyboardAvoider';
 
 const styles = StyleSheet.create({
   textInputNoBorder: {
@@ -199,10 +198,7 @@ export default function ProfileSetupScreen({ navigation }: Props) {
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-white dark:bg-gray-900"
-    >
+    <KeyboardAvoider className="flex-1 bg-white dark:bg-gray-900">
       <ScrollView className="flex-1" keyboardShouldPersistTaps="handled">
         <View className="px-6 pt-16">
           <Text className="text-3xl mb-2 text-center" style={{ fontFamily: fonts.serifBold, color: ink.heading }}>Create Profile</Text>
@@ -272,6 +268,6 @@ export default function ProfileSetupScreen({ navigation }: Props) {
           </Text>
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardAvoider>
   );
 }

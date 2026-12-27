@@ -7,8 +7,6 @@ import {
   TouchableOpacity,
   ScrollView,
   Alert,
-  KeyboardAvoidingView,
-  Platform,
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
@@ -24,6 +22,7 @@ import Avatar from '../../components/Avatar';
 import CityAutocomplete from '../../components/CityAutocomplete';
 import { CityResult, cityDisplayName } from '../../services/placesService';
 import { sanitizeUsername, getUsernameError } from '../../utils/validation';
+import KeyboardAvoider from '../../components/KeyboardAvoider';
 
 interface Props {
   navigation: any;
@@ -167,10 +166,7 @@ export default function EditProfileScreen({ navigation }: Props) {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-white dark:bg-gray-900"
-    >
+    <KeyboardAvoider className="flex-1 bg-white dark:bg-gray-900">
       <SafeAreaView className="flex-1">
         <ScrollView ref={scrollRef} className="flex-1" keyboardShouldPersistTaps="handled">
           {/* Header */}
@@ -254,7 +250,7 @@ export default function EditProfileScreen({ navigation }: Props) {
           </View>
         </ScrollView>
       </SafeAreaView>
-    </KeyboardAvoidingView>
+    </KeyboardAvoider>
   );
 }
 

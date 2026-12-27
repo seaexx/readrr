@@ -7,14 +7,13 @@ import {
   TouchableOpacity,
   ScrollView,
   Alert,
-  KeyboardAvoidingView,
-  Platform,
   StyleSheet,
   Linking,
 } from 'react-native';
 import { supabase } from '../../config/supabase';
 import { isValidEmail, isValidPassword } from '../../utils/validation';
 import { useThemeColors } from '../../theme/colors';
+import KeyboardAvoider from '../../components/KeyboardAvoider';
 
 const styles = StyleSheet.create({
   textInput: {
@@ -102,10 +101,7 @@ export default function SignUpScreen({ navigation }: Props) {
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-white dark:bg-gray-900"
-    >
+    <KeyboardAvoider className="flex-1 bg-white dark:bg-gray-900">
       <ScrollView className="flex-1" keyboardShouldPersistTaps="handled">
         <View className="px-6 pt-16">
           <TouchableOpacity onPress={() => navigation.goBack()} className="mb-8">
@@ -163,6 +159,6 @@ export default function SignUpScreen({ navigation }: Props) {
           </Text>
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardAvoider>
   );
 }

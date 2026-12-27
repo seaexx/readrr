@@ -52,7 +52,8 @@ CLI-linked and fully migrated; push is provisioned; the app has an app-wide seri
 - [ ] **Test push + barcode scan on a REAL device** — once the env-fixed build is installed.
 
 ### Android / Google Play (2026-12-27)
-Play Console approved. Code side is ready on `feat/android-setup`; **never yet run on an Android device.**
+Play Console approved. Code side is ready on `feat/android-setup`; tested on an Android 16
+emulator 2026-12-27, not yet on a real phone.
 - [x] Config: `app.config.js` adds Firebase config when present (never in git), white notification icon,
       no microphone permission, `eas submit` → internal track as a draft.
 - [x] Fixes: menus with 4 options kept no Cancel on Android (`utils/showMenu`), notification channel is
@@ -61,8 +62,16 @@ Play Console approved. Code side is ready on `feat/android-setup`; **never yet r
 - [ ] **Firebase for push:** create a project + Android app `app.readrr`, then
       `eas env:create --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --environment production --environment preview --visibility secret`
       and add the FCM V1 service account key via `eas credentials --platform android`.
-- [ ] **Test APK:** `eas build --platform android --profile preview` (first run creates the signing key),
-      install on a phone. Check keyboard in Chat/comments, scan, photo, location, push, dark mode, back button.
+- [x] **Emulator test (Android 16):** first preview build works. Feed, Swaps + distances, listing with camera,
+      requests, chat, meetup, comments, shelf, menus, dark mode, back button all pass. Fixed on the way:
+      swap-request pop-up hidden by the keyboard (`components/KeyboardAvoider` replaces every
+      KeyboardAvoidingView), declining "Location Accuracy" blocked listing (`utils/location`), Bio hidden by
+      the keyboard, menu order/titles. Emulator: `Readrr_API_36`, run with `~/Library/Android/emulator-37`.
+- [ ] **Real phone:** barcode scan, push (needs Firebase), sign-up with a profile photo.
+- [ ] Back up the Android signing key: `eas credentials --platform android` → download keystore. Never commit it.
+- [ ] **Sign-up avatars were uploading empty (iPhone too).** Fixed in code; ship it to iPhone with
+      `eas update --branch production --environment production`. @princesspesto and @literarysolitude need to
+      re-add their photo.
 - [ ] **Store build:** `eas build --platform android --profile production`; upload the first `.aab` by hand in
       Play Console (Google's API can't do the first one), after that `eas submit --platform android`.
 - [ ] **Closed test:** personal Play accounts need 12+ testers opted in for 14 days in a row before production.
