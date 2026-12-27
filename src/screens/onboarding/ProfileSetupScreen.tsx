@@ -18,6 +18,7 @@ import { useAuthStore } from '../../store/authStore';
 import { Camera, Check } from 'phosphor-react-native';
 import { fonts } from '../../theme/fonts';
 import { sanitizeUsername, getUsernameError } from '../../utils/validation';
+import { uploadAvatar } from '../../services/storageService';
 import { compressImage } from '../../utils/imageCompression';
 import { useThemeColors } from '../../theme/colors';
 
@@ -153,26 +154,7 @@ export default function ProfileSetupScreen({ navigation }: Props) {
       // Upload avatar if it's a new local file
       let avatarUrl: string | null = profile?.avatar_url || null;
       if (avatarUri && !avatarUri.startsWith('http')) {
-        const fileExt = 'jpg';
-        const filePath = `${userId}/avatar.${fileExt}`;
-
-        const response = await fetch(avatarUri);
-        const blob = await response.blob();
-
-        const { error: uploadError } = await supabase.storage
-          .from('avatars')
-          .upload(filePath, blob, {
-            contentType: 'image/jpeg',
-            upsert: true,
-          });
-
-        if (uploadError) throw uploadError;
-
-        const { data: urlData } = supabase.storage
-          .from('avatars')
-          .getPublicUrl(filePath);
-
-        avatarUrl = urlData.publicUrl;
+        avatarUrl = await uploadAvatar(avatarUri, userId);
       }
 
       if (profile) {

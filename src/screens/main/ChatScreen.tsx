@@ -619,6 +619,7 @@ export default function ChatScreen({ navigation }: Props) {
 
       <KeyboardAvoidingView
         behavior="padding" // Android too: edge-to-edge windows don't resize for the keyboard
+        enabled={Platform.OS === 'ios' || keyboardVisible} // Android leaves a gap after it closes
         className="flex-1"
         keyboardVerticalOffset={0}
       >

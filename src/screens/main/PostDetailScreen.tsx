@@ -287,6 +287,7 @@ export default function PostDetailScreen({ navigation }: Props) {
     <SafeAreaView className="flex-1 bg-white dark:bg-gray-900" edges={['top']}>
       <KeyboardAvoidingView
         behavior="padding" // Android too: edge-to-edge windows don't resize for the keyboard
+        enabled={Platform.OS === 'ios' || keyboardVisible} // Android leaves a gap after it closes
         className="flex-1"
         keyboardVerticalOffset={0}
       >

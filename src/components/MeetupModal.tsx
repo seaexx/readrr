@@ -13,6 +13,7 @@ import {
   Alert,
 } from 'react-native';
 import * as Location from 'expo-location';
+import { getPosition } from '../utils/location';
 import { Coffee, Books, Storefront, Martini, UsersThree, Buildings, MapPin, MagnifyingGlass, X, IconProps } from 'phosphor-react-native';
 import { fonts } from '../theme/fonts';
 import { useThemeColors } from '../theme/colors';
@@ -102,8 +103,7 @@ export default function MeetupModal({
         return;
       }
 
-      const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      const { latitude: lat, longitude: lon } = location.coords;
+      const { latitude: lat, longitude: lon } = await getPosition();
 
       const query =
         `[out:json][timeout:10];` +
