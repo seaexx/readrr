@@ -33,6 +33,7 @@ import { getWantToReadTitles, normalizeTitle } from '../../services/shelfService
 import { Heart, ChatCircle, Bell, MapPin, DotsThree, Books, ArrowsClockwise, WarningCircle, Bookmark, ArrowUp } from 'phosphor-react-native';
 import { fonts } from '../../theme/fonts';
 import { useThemeColors } from '../../theme/colors';
+import { showMenu } from '../../utils/showMenu';
 
 interface Props {
   navigation: any;
@@ -490,7 +491,7 @@ export default function FeedScreen({ navigation }: Props) {
           {post.user?.id !== session?.user.id && (
             <TouchableOpacity
               onPress={() => {
-                Alert.alert(undefined as any, undefined as any, [
+                showMenu(post.user ? `@${post.user.username}` : undefined, undefined, [
                   { text: 'Report Post', onPress: () => handleReportFromFeed(post.id) },
                   {
                     text: 'Block User',

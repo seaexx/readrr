@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { fonts } from '../../theme/fonts';
 import {
   View,
@@ -43,6 +43,7 @@ export default function EditProfileScreen({ navigation }: Props) {
   const [cityCoords, setCityCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [bio, setBio] = useState(profile?.bio || '');
   const [loading, setLoading] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
 
   const usernameChanged = !!profile && username !== profile.username;
 
@@ -171,7 +172,7 @@ export default function EditProfileScreen({ navigation }: Props) {
       className="flex-1 bg-white dark:bg-gray-900"
     >
       <SafeAreaView className="flex-1">
-        <ScrollView className="flex-1" keyboardShouldPersistTaps="handled">
+        <ScrollView ref={scrollRef} className="flex-1" keyboardShouldPersistTaps="handled">
           {/* Header */}
           <View className="flex-row items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-800">
             <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -240,6 +241,8 @@ export default function EditProfileScreen({ navigation }: Props) {
               placeholderTextColor={ink.subtle}
               value={bio}
               onChangeText={setBio}
+              // Last field: bring it above the keyboard once that has opened
+              onFocus={() => setTimeout(() => scrollRef.current?.scrollToEnd(), 300)}
               multiline
               numberOfLines={4}
               maxLength={300}
