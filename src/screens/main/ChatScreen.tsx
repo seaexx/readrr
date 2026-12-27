@@ -618,7 +618,7 @@ export default function ChatScreen({ navigation }: Props) {
       {renderMeetupCard()}
 
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding" // Android too: edge-to-edge windows don't resize for the keyboard
         className="flex-1"
         keyboardVerticalOffset={0}
       >

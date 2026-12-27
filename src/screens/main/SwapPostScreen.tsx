@@ -9,6 +9,7 @@ import {
   Linking,
 } from 'react-native';
 import SafeAreaView from '../../components/SafeAreaView';
+import { showMenu } from '../../utils/showMenu';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
@@ -104,7 +105,7 @@ export default function SwapPostScreen({ navigation }: Props) {
   };
 
   const pickImage = () => {
-    Alert.alert(bookImage ? 'Change photo' : 'Add a photo of your book', undefined, [
+    showMenu(bookImage ? 'Change photo' : 'Add a photo of your book', undefined, [
       { text: 'Take Photo', onPress: takePhoto },
       { text: 'Choose from Library', onPress: chooseFromLibrary },
       ...(bookImage

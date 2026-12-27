@@ -19,6 +19,7 @@ import { fonts } from '../../theme/fonts';
 import { useThemeColors } from '../../theme/colors';
 import { ThemePreference, getThemePreference, setThemePreference } from '../../theme/colorSchemePreference';
 import { getUserPosts, deletePost, updatePostAvailability } from '../../services/postsService';
+import { deleteUserFiles } from '../../services/storageService';
 import { getPostSwapImpact } from '../../services/swapsService';
 import { Post } from '../../models/Post';
 import Avatar from '../../components/Avatar';
@@ -138,6 +139,7 @@ export default function ProfileScreen({ navigation }: Props) {
           style: 'destructive',
           onPress: async () => {
             try {
+              if (profile) await deleteUserFiles(profile.id);
               const { error } = await supabase.rpc('delete_own_account');
               if (error) throw error;
               await supabase.auth.signOut();

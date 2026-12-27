@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import SafeAreaView from '../../components/SafeAreaView';
+import { showMenu } from '../../utils/showMenu';
 import { useFocusEffect } from '@react-navigation/native';
 import * as Location from 'expo-location';
 import { useAuthStore } from '../../store/authStore';
@@ -154,7 +155,7 @@ export default function ShelfScreen({ navigation }: Props) {
   };
 
   const handleItemPress = (item: ShelfItem) => {
-    Alert.alert(`"${item.title}"`, item.author || '', [
+    showMenu(`"${item.title}"`, item.author || '', [
       ...OTHER_SHELVES[item.shelf].map((o) => ({
         text: o.label,
         onPress: async () => {

@@ -1,4 +1,5 @@
 import { Alert } from 'react-native';
+import { showMenu } from './showMenu';
 import { saveToShelf, ShelfName, ShelfBookInput } from '../services/shelfService';
 import { notifyPostOwner } from '../services/engagementService';
 
@@ -18,7 +19,7 @@ export function promptSaveToShelf(
   onSaved?: () => void,
   fromPostId?: { postId: string; alreadySaved: boolean }
 ) {
-  Alert.alert('Save to Shelf', `"${book.title}" by ${book.author || 'Unknown Author'}`, [
+  showMenu('Save to Shelf', `"${book.title}" by ${book.author || 'Unknown Author'}`, [
     ...OPTIONS.map((o) => ({
       text: o.label,
       onPress: async () => {

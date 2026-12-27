@@ -5,7 +5,7 @@ so we can pause cleanly and resume without re-deriving context. Keep it current.
 
 - **Deep feature audit:** [`docs/PROGRESS.md`](docs/PROGRESS.md) (the "what's built" reference).
 - **This file:** the prioritized "what to do next" list.
-- **Last updated:** 2026-11-30
+- **Last updated:** 2026-12-27
 
 ---
 
@@ -51,6 +51,34 @@ CLI-linked and fully migrated; push is provisioned; the app has an app-wide seri
   - [ ] **Legal review** still outstanding — especially the sign-ups section.
 - [ ] **Test push + barcode scan on a REAL device** — once the env-fixed build is installed.
 
+### Android / Google Play (2026-12-27)
+Play Console approved. Code side is ready on `feat/android-setup`; **never yet run on an Android device.**
+- [x] Config: `app.config.js` adds Firebase config when present (never in git), white notification icon,
+      no microphone permission, `eas submit` → internal track as a draft.
+- [x] Fixes: menus with 4 options kept no Cancel on Android (`utils/showMenu`), notification channel is
+      created before the permission prompt (Android 13+), keyboard in Chat + post comments, deleting an
+      account now removes uploaded photos too.
+- [ ] **Firebase for push:** create a project + Android app `app.readrr`, then
+      `eas env:create --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --environment production --environment preview --visibility secret`
+      and add the FCM V1 service account key via `eas credentials --platform android`.
+- [ ] **Test APK:** `eas build --platform android --profile preview` (first run creates the signing key),
+      install on a phone. Check keyboard in Chat/comments, scan, photo, location, push, dark mode, back button.
+- [ ] **Store build:** `eas build --platform android --profile production`; upload the first `.aab` by hand in
+      Play Console (Google's API can't do the first one), after that `eas submit --platform android`.
+- [ ] **Closed test:** personal Play accounts need 12+ testers opted in for 14 days in a row before production.
+- [ ] Play forms: Data safety, content rating, target audience, account deletion URL
+      `https://readrr.app/delete-account` (page is in `web/`, live once merged to `main`).
+- [ ] App listing "Poor" condition is rejected by the DB (`posts_condition_check`): drop the option or allow it.
+
+**Store review accounts** — `node scripts/seed-review-accounts.mjs` creates/resets them (asks for the
+password; keep it in a password manager, never here). Reviewers use `review@readrr.app`. Re-run it before
+each submission. Notes to paste into App Store Connect and Play Console → App access:
+> Sign in with the email and password provided (no code or email confirmation). Inbox → Received has a swap
+> request to accept; Inbox → Sent has an accepted swap with chat and a suggested meetup. Swaps shows listings
+> within 25 miles; if you see none, decline location to see all listings. Block/report: ••• on any post or
+> profile. Delete account: bottom of Profile. The camera is used to scan book barcodes and photograph
+> listings; "Search by title" works without a book.
+
 ### P1 — correctness / safety before real users
 - [x] **Swap completion races + repeat cancel/decline** (#3, godfrey) — migration **021** applied to the
       live DB 2026-11-26: `confirm_swap_complete()` RPC completes a swap atomically; active-request
@@ -91,7 +119,7 @@ CLI-linked and fully migrated; push is provisioned; the app has an app-wide seri
 - [x] **Save → "Saved"** — Save button reflects shelf state (`shelfService.isOnShelf`; PostDetail + BookDetail).
 - [x] **Social post delete** — owner now sees a trash button on the post (PostDetail).
 - [ ] **Rebuild + resubmit to TestFlight** so these reach the device (verify in the simulator first).
-- [ ] `app.json` android `permissions` are duplicated — harmless for iOS; dedupe before an Android build.
+- [x] `app.json` android `permissions` deduped, microphone blocked (2026-12-27).
 
 ### Device QA — round 3 (2026-09-24) — all JS, shippable over OTA
 **Batch A — bugs** ✅ shipped via OTA (migration 020 adds comments/messages/swaps to realtime)

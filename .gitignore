@@ -55,3 +55,7 @@ START_HERE.md
 
 # Marketing material stays local
 marketing/
+
+# Google credentials (Firebase config, Play / FCM service accounts)
+google-services.json
+*service-account*.json
