@@ -2,6 +2,8 @@
 //
 //   node scripts/seed-review-accounts.mjs            asks for a password, then seeds
 //   node scripts/seed-review-accounts.mjs --dry-run  checks the sample books only
+//   node scripts/seed-review-accounts.mjs --screenshots  adds more posts, so store
+//       screenshots don't show real users. Run it plain afterwards to remove them.
 //
 // Two accounts, so every feature has something to show: the one reviewers sign in
 // to, and a second reader who has listed books, asked for a swap and is mid-chat.
@@ -28,6 +30,8 @@ const PARTNER = {
 const CITY = 'Cupertino, United States';
 const LOCATION = 'POINT(-122.0322 37.3230)';
 
+const SCREENSHOTS = process.argv.includes('--screenshots');
+
 const ISBN = {
   emma: '9780141439587',
   persuasion: '9780141439686',
@@ -35,6 +39,12 @@ const ISBN = {
   frankenstein: '9780141439471',
   middlemarch: '9780141439549',
   walden: '9780691096124',
+  ...(SCREENSHOTS && {
+    expectations: '9780141439563',
+    wuthering: '9780141439556',
+    janeEyre: '9780141441146',
+    dorian: '9780141439570',
+  }),
 };
 
 const die = (step, error) => {
@@ -146,6 +156,12 @@ await insert(me.db, 'shelf_items', { user_id: me.id, ...shelfBook(books.emma), s
 
 // Partner: a post, a listing the reviewer can request, and a swap already under way
 await social(partner, books.walden, 'Reading this one slowly.');
+if (SCREENSHOTS) {
+  await social(me, books.dorian, 'Every line is quotable.');
+  await social(partner, books.wuthering, 'Everyone is awful and I love it.');
+  await social(me, books.janeEyre, 'Better every time I read it.');
+  await social(partner, books.expectations, 'Miss Havisham deserves her own book.');
+}
 await listing(partner, books.persuasion);
 const theirListing = await listing(partner, books.frankenstein);
 
