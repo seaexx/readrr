@@ -73,9 +73,10 @@ emulator 2026-12-27, not yet on a real phone.
 - [x] Fixes: menus with 4 options kept no Cancel on Android (`utils/showMenu`), notification channel is
       created before the permission prompt (Android 13+), keyboard in Chat + post comments, deleting an
       account now removes uploaded photos too.
-- [ ] **Firebase for push:** create a project + Android app `app.readrr`, then
-      `eas env:create --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --environment production --environment preview --visibility secret`
-      and add the FCM V1 service account key via `eas credentials --platform android`.
+- [x] **Firebase for push (2026-12-28):** project `readrr-152eb`, Android app `app.readrr`. Expo has
+      `google-services.json` as the secret file variable `GOOGLE_SERVICES_JSON` (preview + production); the
+      FCM V1 key was uploaded on expo.dev.
+- [ ] **Push test on a real Android phone** (godfrey), using the preview build from 2026-12-28 or later.
 - [x] **Emulator test (Android 16):** first preview build works. Feed, Swaps + distances, listing with camera,
       requests, chat, meetup, comments, shelf, menus, dark mode, back button all pass. Fixed on the way:
       swap-request pop-up hidden by the keyboard (`components/KeyboardAvoider` replaces every
