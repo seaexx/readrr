@@ -58,7 +58,8 @@ CLI-linked and fully migrated; push is provisioned; the app has an app-wide seri
 - [x] Reviewer notes: `docs/apple-review-notes.txt` (local only).
 - [x] **Word filter** (migration 025, live): slurs, explicit terms and threats rejected in everything users
       write. Edit `moderation.blocked_terms` to change it; no app update needed. Terms now say no tolerance.
-- [x] iPhone simulator: keyboard on comments, swap request and Edit Profile; sign-up photo uploads properly.
+- [x] iPhone simulator: keyboard on comments, swap request and Edit Profile; sign-up photo uploads properly,
+      and deleting an account removes its photos.
 - [x] Leftover `seed_*` accounts deleted from the live app.
 - [ ] **New production build** (the newest, build 4, is from 2026-09-22 and lacks every later fix on first
       launch): `eas build --platform ios --profile production`, then `eas submit --platform ios`.
