@@ -5,7 +5,6 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
-  KeyboardAvoidingView,
   Keyboard,
   Platform,
   Alert,
@@ -35,6 +34,7 @@ import { promptSaveToShelf } from '../../utils/shelfPrompt';
 import { isOnShelf } from '../../services/shelfService';
 import { deletePost } from '../../services/postsService';
 import { getCached, setCached, getCachedPost, seedPostCache } from '../../utils/memoryCache';
+import KeyboardAvoider from '../../components/KeyboardAvoider';
 
 interface Props {
   navigation: any;
@@ -285,11 +285,7 @@ export default function PostDetailScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView className="flex-1 bg-white dark:bg-gray-900" edges={['top']}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1"
-        keyboardVerticalOffset={0}
-      >
+      <KeyboardAvoider className="flex-1">
         {/* Header */}
         <View className="flex-row items-center px-4 py-3 border-b border-gray-100 dark:border-gray-800">
           <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -495,7 +491,7 @@ export default function PostDetailScreen({ navigation }: Props) {
             </Text>
           </TouchableOpacity>
         </View>
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
     </SafeAreaView>
   );
 }

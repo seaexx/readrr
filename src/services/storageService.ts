@@ -121,3 +121,16 @@ export async function deletePostImage(imageUrl: string, userId: string): Promise
 
   if (error) throw error;
 }
+
+// Remove everything a user has uploaded. Called just before account deletion:
+// the database cascade only covers rows, so photos would otherwise stay public.
+export async function deleteUserFiles(userId: string): Promise<void> {
+  for (const bucket of ['avatars', 'post-images']) {
+    const { data, error } = await supabase.storage.from(bucket).list(userId, { limit: 1000 });
+    if (error) throw error;
+    const paths = (data || []).map((f) => `${userId}/${f.name}`);
+    if (paths.length === 0) continue;
+    const { error: removeError } = await supabase.storage.from(bucket).remove(paths);
+    if (removeError) throw removeError;
+  }
+}

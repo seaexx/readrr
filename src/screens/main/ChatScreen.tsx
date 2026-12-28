@@ -5,7 +5,6 @@ import {
   FlatList,
   TextInput,
   TouchableOpacity,
-  KeyboardAvoidingView,
   Keyboard,
   Platform,
   Alert,
@@ -33,6 +32,7 @@ import { sendPushNotification } from '../../services/notificationsService';
 import { Coffee, Books, Storefront, Martini, UsersThree, Buildings, MapPin, Confetti, ChatCircle, Check, PaperPlaneRight, Hourglass } from 'phosphor-react-native';
 import { fonts } from '../../theme/fonts';
 import { useThemeColors } from '../../theme/colors';
+import KeyboardAvoider from '../../components/KeyboardAvoider';
 
 const CATEGORY_META: Record<string, { label: string; icon: React.ComponentType<any>; bg: string; text: string }> = {
   coffee_shop:      { label: 'Coffee Shop',    icon: Coffee,      bg: '#fef3c7', text: '#92400e' },
@@ -617,11 +617,7 @@ export default function ChatScreen({ navigation }: Props) {
       {/* Meetup Location Card */}
       {renderMeetupCard()}
 
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1"
-        keyboardVerticalOffset={0}
-      >
+      <KeyboardAvoider className="flex-1">
         {/* Messages */}
         <FlatList
           ref={flatListRef}
@@ -708,7 +704,7 @@ export default function ChatScreen({ navigation }: Props) {
             </TouchableOpacity>
           </View>
         )}
-      </KeyboardAvoidingView>
+      </KeyboardAvoider>
 
       {otherUser && session?.user.id && (
         <RatingModal

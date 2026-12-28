@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, Dimensions, Modal, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Alert, Dimensions, Modal, TextInput } from 'react-native';
 import SafeAreaView from '../../components/SafeAreaView';
 import { Image } from 'expo-image';
 import { useRoute } from '@react-navigation/native';
@@ -16,6 +16,7 @@ import { useThemeColors } from '../../theme/colors';
 import Avatar from '../../components/Avatar';
 import BookCover from '../../components/BookCover';
 import LoadingSpinner from '../../components/LoadingSpinner';
+import KeyboardAvoider from '../../components/KeyboardAvoider';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const IMAGE_WIDTH = (SCREEN_WIDTH - 48) / 2; // Two images with padding and gap
@@ -381,10 +382,7 @@ export default function BookDetailScreen({ navigation }: Props) {
         transparent
         onRequestClose={() => setShowSwapModal(false)}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          className="flex-1 justify-end bg-black/50"
-        >
+        <KeyboardAvoider className="flex-1 justify-end bg-black/50">
           <View className="bg-white dark:bg-gray-900 rounded-t-3xl px-6 pt-6 pb-10">
             <View className="flex-row justify-between items-center mb-4">
               <Text style={{ fontSize: 20, fontWeight: '700', color: ink.heading }}>Request Swap</Text>
@@ -430,7 +428,7 @@ export default function BookDetailScreen({ navigation }: Props) {
               </Text>
             </TouchableOpacity>
           </View>
-        </KeyboardAvoidingView>
+        </KeyboardAvoider>
       </Modal>
     </SafeAreaView>
   );

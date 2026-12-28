@@ -9,8 +9,10 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import SafeAreaView from '../../components/SafeAreaView';
+import { showMenu } from '../../utils/showMenu';
 import { useFocusEffect } from '@react-navigation/native';
 import * as Location from 'expo-location';
+import { getPosition } from '../../utils/location';
 import { useAuthStore } from '../../store/authStore';
 import { getCached, setCached } from '../../utils/memoryCache';
 import {
@@ -99,14 +101,9 @@ export default function ShelfScreen({ navigation }: Props) {
         try {
           const { status } = await Location.getForegroundPermissionsAsync();
           if (status === 'granted') {
-            const loc =
-              (await Location.getLastKnownPositionAsync({ maxAge: 10 * 60 * 1000 })) ??
-              (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+            const position = await getPosition();
             const blocked = await getBlockedUserIds(session.user.id).catch(() => [] as string[]);
-            const nearby = await getSwapPosts(100, 0, blocked, {
-              latitude: loc.coords.latitude,
-              longitude: loc.coords.longitude,
-            });
+            const nearby = await getSwapPosts(100, 0, blocked, position);
             const byTitle = new Map<string, number>();
             for (const p of nearby) {
               const key = normalizeTitle(p.title);
@@ -154,7 +151,7 @@ export default function ShelfScreen({ navigation }: Props) {
   };
 
   const handleItemPress = (item: ShelfItem) => {
-    Alert.alert(`"${item.title}"`, item.author || '', [
+    showMenu(`"${item.title}"`, item.author || '', [
       ...OTHER_SHELVES[item.shelf].map((o) => ({
         text: o.label,
         onPress: async () => {

@@ -16,6 +16,7 @@ import SafeAreaView from '../../components/SafeAreaView';
 import { useFocusEffect } from '@react-navigation/native';
 import { Image } from 'expo-image';
 import * as Location from 'expo-location';
+import { getPosition } from '../../utils/location';
 import { supabase } from '../../config/supabase';
 import { getSocialPosts, getSwapPosts, updateUserLocation } from '../../services/postsService';
 import { likePost, unlikePost, getEngagementForPosts } from '../../services/engagementService';
@@ -32,6 +33,7 @@ import { getWantToReadTitles, normalizeTitle } from '../../services/shelfService
 import { Heart, ChatCircle, Bell, MapPin, DotsThree, Books, ArrowsClockwise, WarningCircle, Bookmark, ArrowUp } from 'phosphor-react-native';
 import { fonts } from '../../theme/fonts';
 import { useThemeColors } from '../../theme/colors';
+import { showMenu } from '../../utils/showMenu';
 
 interface Props {
   navigation: any;
@@ -148,7 +150,7 @@ export default function FeedScreen({ navigation }: Props) {
           try {
             const { status } = await Location.getForegroundPermissionsAsync();
             if (status === 'granted') {
-              locForFetch = await getFastPosition();
+              locForFetch = await getPosition();
               setUserLocation(locForFetch);
               setLocationDenied(false);
               setLocationPromptNeeded(false);
@@ -174,14 +176,6 @@ export default function FeedScreen({ navigation }: Props) {
       prepare();
     }, [activeTab, session?.user.id])
   );
-
-  // A recent last-known fix is instant; a fresh GPS fix can take seconds and
-  // used to stall the Swaps tab before anything loaded.
-  const getFastPosition = async () => {
-    const last = await Location.getLastKnownPositionAsync({ maxAge: 10 * 60 * 1000 });
-    const loc = last ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
-    return { latitude: loc.coords.latitude, longitude: loc.coords.longitude };
-  };
 
   const enrichPosts = async (data: Post[]): Promise<PostWithEngagement[]> => {
     const posts = data || [];
@@ -260,7 +254,7 @@ export default function FeedScreen({ navigation }: Props) {
       let loc: { latitude: number; longitude: number } | null = null;
       if (other === 'swaps') {
         const { status } = await Location.getForegroundPermissionsAsync();
-        if (status === 'granted') loc = await getFastPosition();
+        if (status === 'granted') loc = await getPosition();
       }
       const fresh = await fetchTab(other, blocked, loc);
       if (cacheRef.current[other].length === 0) {
@@ -301,8 +295,7 @@ export default function FeedScreen({ navigation }: Props) {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status === 'granted') {
-        const loc = await Location.getCurrentPositionAsync({});
-        const coords = { latitude: loc.coords.latitude, longitude: loc.coords.longitude };
+        const coords = await getPosition();
         setUserLocation(coords);
         setLocationDenied(false);
         setLocationPromptNeeded(false);
@@ -498,7 +491,7 @@ export default function FeedScreen({ navigation }: Props) {
           {post.user?.id !== session?.user.id && (
             <TouchableOpacity
               onPress={() => {
-                Alert.alert(undefined as any, undefined as any, [
+                showMenu(post.user ? `@${post.user.username}` : undefined, undefined, [
                   { text: 'Report Post', onPress: () => handleReportFromFeed(post.id) },
                   {
                     text: 'Block User',

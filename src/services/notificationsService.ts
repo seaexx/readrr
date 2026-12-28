@@ -26,6 +26,16 @@ Notifications.setNotificationHandler({
 // Register device for push notifications and save token to DB
 export async function registerForPushNotifications(userId: string): Promise<void> {
   try {
+    // Android 13+ only shows the permission prompt once a channel exists.
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('default', {
+        name: 'Readrr',
+        importance: Notifications.AndroidImportance.MAX,
+        vibrationPattern: [0, 250, 250, 250],
+        lightColor: '#38B6FF',
+      });
+    }
+
     const { status: existing } = await Notifications.getPermissionsAsync();
     let status = existing;
 
@@ -35,15 +45,6 @@ export async function registerForPushNotifications(userId: string): Promise<void
     }
 
     if (status !== 'granted') return;
-
-    if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync('default', {
-        name: 'Readrr',
-        importance: Notifications.AndroidImportance.MAX,
-        vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#38B6FF',
-      });
-    }
 
     const token = (
       await Notifications.getExpoPushTokenAsync({

@@ -11,6 +11,7 @@ import BookCover from './BookCover';
 import { Heart, ChatCircle, DotsThree } from 'phosphor-react-native';
 import { fonts } from '../theme/fonts';
 import { useThemeColors } from '../theme/colors';
+import { showMenu } from '../utils/showMenu';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -113,7 +114,7 @@ export default function PostCard({ post, onPress, onBlock, onReport }: Props) {
   const isOwnPost = post.user?.id === session?.user.id;
 
   const handleMenuPress = () => {
-    Alert.alert(undefined as any, undefined as any, [
+    showMenu(post.user ? `@${post.user.username}` : undefined, undefined, [
       {
         text: 'Report Post',
         onPress: () => onReport?.(post.id),

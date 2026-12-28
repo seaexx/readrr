@@ -9,9 +9,11 @@ import {
   Linking,
 } from 'react-native';
 import SafeAreaView from '../../components/SafeAreaView';
+import { showMenu } from '../../utils/showMenu';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
+import { getPosition } from '../../utils/location';
 import BookCover from '../../components/BookCover';
 import BookFinder from '../../components/BookFinder';
 import { BookInfo } from '../../services/booksService';
@@ -104,7 +106,7 @@ export default function SwapPostScreen({ navigation }: Props) {
   };
 
   const pickImage = () => {
-    Alert.alert(bookImage ? 'Change photo' : 'Add a photo of your book', undefined, [
+    showMenu(bookImage ? 'Change photo' : 'Add a photo of your book', undefined, [
       { text: 'Take Photo', onPress: takePhoto },
       { text: 'Choose from Library', onPress: chooseFromLibrary },
       ...(bookImage
@@ -128,9 +130,13 @@ export default function SwapPostScreen({ navigation }: Props) {
       const { status } = await Location.requestForegroundPermissionsAsync();
 
       if (status === 'granted') {
-        const loc = await Location.getCurrentPositionAsync({});
-        // Convert to WKT format: POINT(longitude latitude)
-        location = `POINT(${loc.coords.longitude} ${loc.coords.latitude})`;
+        try {
+          const { latitude, longitude } = await getPosition();
+          // Convert to WKT format: POINT(longitude latitude)
+          location = `POINT(${longitude} ${latitude})`;
+        } catch {
+          // Location is optional: post without it rather than block the listing
+        }
       }
 
       // Upload image with one automatic retry for transient failures

@@ -25,6 +25,7 @@ import ReportModal from '../../components/ReportModal';
 import { blockUser, unblockUser, isBlocked } from '../../services/blockService';
 import { reportUser } from '../../services/reportService';
 import { getCached, setCached, seedPostCache, getUserPreview } from '../../utils/memoryCache';
+import { showMenu } from '../../utils/showMenu';
 
 interface Props {
   navigation: any;
@@ -101,7 +102,7 @@ export default function OtherUserProfileScreen({ navigation }: Props) {
   };
 
   const handleMenuPress = () => {
-    Alert.alert(undefined as any, undefined as any, [
+    showMenu(user ? `@${user.username}` : undefined, undefined, [
       {
         text: blocked ? 'Unblock User' : 'Block User',
         style: 'destructive',
