@@ -5,7 +5,7 @@ so we can pause cleanly and resume without re-deriving context. Keep it current.
 
 - **Deep feature audit:** [`docs/PROGRESS.md`](docs/PROGRESS.md) (the "what's built" reference).
 - **This file:** the prioritized "what to do next" list.
-- **Last updated:** 2026-12-27
+- **Last updated:** 2026-12-28
 
 ---
 
@@ -50,6 +50,19 @@ CLI-linked and fully migrated; push is provisioned; the app has an app-wide seri
       2026-11-30 for the TestFlight flow and noting Apple runs TestFlight under its own policy).
   - [ ] **Legal review** still outstanding — especially the sign-ups section.
 - [ ] **Test push + barcode scan on a REAL device** — once the env-fixed build is installed.
+
+### App Store submission (2026-12-28)
+- [x] iPhone only (`supportsTablet: false`), so no iPad screenshots. Needs the new build attached.
+- [x] Screenshots for the medium Dynamic Island iPhone: `marketing/app-store-screenshots/` (local only).
+      To redo them: `simulator` EAS profile + `seed-review-accounts.mjs --screenshots`, then run it plain.
+- [x] Reviewer notes: `docs/apple-review-notes.txt` (local only).
+- [x] **Word filter** (migration 025, live): slurs, explicit terms and threats rejected in everything users
+      write. Edit `moderation.blocked_terms` to change it; no app update needed. Terms now say no tolerance.
+- [x] iPhone simulator: keyboard on comments, swap request and Edit Profile; sign-up photo uploads properly.
+- [x] Leftover `seed_*` accounts deleted from the live app.
+- [ ] **New production build** (the newest, build 4, is from 2026-09-22 and lacks every later fix on first
+      launch): `eas build --platform ios --profile production`, then `eas submit --platform ios`.
+- [ ] Then send the same fixes to current testers: `eas update --branch production --environment production`.
 
 ### Android / Google Play (2026-12-27)
 Play Console approved. Code side is ready on `feat/android-setup`; tested on an Android 16

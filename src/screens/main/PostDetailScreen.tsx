@@ -35,6 +35,7 @@ import { isOnShelf } from '../../services/shelfService';
 import { deletePost } from '../../services/postsService';
 import { getCached, setCached, getCachedPost, seedPostCache } from '../../utils/memoryCache';
 import KeyboardAvoider from '../../components/KeyboardAvoider';
+import { writeErrorMessage } from '../../utils/moderation';
 
 interface Props {
   navigation: any;
@@ -241,7 +242,7 @@ export default function PostDetailScreen({ navigation }: Props) {
       setComments((prev) => (prev.some((c) => c.id === created.id) ? prev : [...prev, created]));
       setNewComment('');
     } catch (error) {
-      Alert.alert('Error', 'Failed to post comment');
+      Alert.alert('Comment not posted', writeErrorMessage(error, 'Please try again.'));
     } finally {
       setPosting(false);
     }

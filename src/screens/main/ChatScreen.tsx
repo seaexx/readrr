@@ -33,6 +33,7 @@ import { Coffee, Books, Storefront, Martini, UsersThree, Buildings, MapPin, Conf
 import { fonts } from '../../theme/fonts';
 import { useThemeColors } from '../../theme/colors';
 import KeyboardAvoider from '../../components/KeyboardAvoider';
+import { writeErrorMessage } from '../../utils/moderation';
 
 const CATEGORY_META: Record<string, { label: string; icon: React.ComponentType<any>; bg: string; text: string }> = {
   coffee_shop:      { label: 'Coffee Shop',    icon: Coffee,      bg: '#fef3c7', text: '#92400e' },
@@ -202,7 +203,7 @@ export default function ChatScreen({ navigation }: Props) {
     } catch (error) {
       console.error('Error sending message:', error);
       setNewMessage(messageText);
-      Alert.alert('Error', 'Failed to send message');
+      Alert.alert('Message not sent', writeErrorMessage(error, 'Please try again.'));
     } finally {
       setSending(false);
     }
