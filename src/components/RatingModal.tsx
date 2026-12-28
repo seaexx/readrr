@@ -13,6 +13,7 @@ import Avatar from './Avatar';
 import { Star } from 'phosphor-react-native';
 import { fonts } from '../theme/fonts';
 import { useThemeColors } from '../theme/colors';
+import { writeErrorMessage } from '../utils/moderation';
 
 interface Props {
   visible: boolean;
@@ -41,7 +42,7 @@ export default function RatingModal({ visible, swapId, raterId, ratedUser, onDon
       onDone();
     } catch (error) {
       console.error('Rating error:', error);
-      Alert.alert('Error', 'Failed to submit rating. Please try again.');
+      Alert.alert('Error', writeErrorMessage(error, 'Failed to submit rating. Please try again.'));
     } finally {
       setSubmitting(false);
     }

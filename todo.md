@@ -5,7 +5,7 @@ so we can pause cleanly and resume without re-deriving context. Keep it current.
 
 - **Deep feature audit:** [`docs/PROGRESS.md`](docs/PROGRESS.md) (the "what's built" reference).
 - **This file:** the prioritized "what to do next" list.
-- **Last updated:** 2026-12-27
+- **Last updated:** 2026-12-28
 
 ---
 
@@ -51,6 +51,20 @@ CLI-linked and fully migrated; push is provisioned; the app has an app-wide seri
   - [ ] **Legal review** still outstanding — especially the sign-ups section.
 - [ ] **Test push + barcode scan on a REAL device** — once the env-fixed build is installed.
 
+### App Store submission (2026-12-28)
+- [x] iPhone only (`supportsTablet: false`), so no iPad screenshots. Needs the new build attached.
+- [x] Screenshots for the medium Dynamic Island iPhone: `marketing/app-store-screenshots/` (local only).
+      To redo them: `simulator` EAS profile + `seed-review-accounts.mjs --screenshots`, then run it plain.
+- [x] Reviewer notes: `docs/apple-review-notes.txt` (local only).
+- [x] **Word filter** (migration 025, live): slurs, explicit terms and threats rejected in everything users
+      write. Edit `moderation.blocked_terms` to change it; no app update needed. Terms now say no tolerance.
+- [x] iPhone simulator: keyboard on comments, swap request and Edit Profile; sign-up photo uploads properly,
+      and deleting an account removes its photos.
+- [x] Leftover `seed_*` accounts deleted from the live app.
+- [ ] **New production build** (the newest, build 4, is from 2026-09-22 and lacks every later fix on first
+      launch): `eas build --platform ios --profile production`, then `eas submit --platform ios`.
+- [ ] Then send the same fixes to current testers: `eas update --branch production --environment production`.
+
 ### Android / Google Play (2026-12-27)
 Play Console approved. Code side is ready on `feat/android-setup`; tested on an Android 16
 emulator 2026-12-27, not yet on a real phone.
@@ -59,9 +73,10 @@ emulator 2026-12-27, not yet on a real phone.
 - [x] Fixes: menus with 4 options kept no Cancel on Android (`utils/showMenu`), notification channel is
       created before the permission prompt (Android 13+), keyboard in Chat + post comments, deleting an
       account now removes uploaded photos too.
-- [ ] **Firebase for push:** create a project + Android app `app.readrr`, then
-      `eas env:create --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --environment production --environment preview --visibility secret`
-      and add the FCM V1 service account key via `eas credentials --platform android`.
+- [x] **Firebase for push (2026-12-28):** project `readrr-152eb`, Android app `app.readrr`. Expo has
+      `google-services.json` as the secret file variable `GOOGLE_SERVICES_JSON` (preview + production); the
+      FCM V1 key was uploaded on expo.dev.
+- [ ] **Push test on a real Android phone** (godfrey), using the preview build from 2026-12-28 or later.
 - [x] **Emulator test (Android 16):** first preview build works. Feed, Swaps + distances, listing with camera,
       requests, chat, meetup, comments, shelf, menus, dark mode, back button all pass. Fixed on the way:
       swap-request pop-up hidden by the keyboard (`components/KeyboardAvoider` replaces every

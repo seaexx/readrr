@@ -19,6 +19,7 @@ import { useThemeColors } from '../theme/colors';
 import { proposeMeetup } from '../services/swapsService';
 import { VenueCategory } from '../models/Swap';
 import KeyboardAvoider from './KeyboardAvoider';
+import { writeErrorMessage } from '../utils/moderation';
 
 // Unified result type for both Overpass and Nominatim results
 interface VenueResult {
@@ -243,8 +244,8 @@ export default function MeetupModal({
       );
       resetState();
       onDone();
-    } catch {
-      Alert.alert('Error', 'Failed to suggest meetup. Please try again.');
+    } catch (error) {
+      Alert.alert('Error', writeErrorMessage(error, 'Failed to suggest meetup. Please try again.'));
     } finally {
       setSubmitting(false);
     }
