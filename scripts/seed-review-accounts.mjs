@@ -36,7 +36,7 @@ const ISBN = {
   emma: '9780141439587',
   persuasion: '9780141439686',
   dracula: '9780141439846',
-  frankenstein: '9780141439471',
+  frankenstein: '9780486282114',
   middlemarch: '9780141439549',
   walden: '9780691096124',
   ...(SCREENSHOTS && {
