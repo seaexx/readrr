@@ -6,6 +6,7 @@ import { useRoute } from '@react-navigation/native';
 import { supabase } from '../../config/supabase';
 import { useAuthStore } from '../../store/authStore';
 import { Post } from '../../models/Post';
+import { SwapOffer } from '../../models/Swap';
 import { canRequestSwap, createSwapRequest, hasPendingRequest } from '../../services/swapsService';
 import { isBlocked } from '../../services/blockService';
 import { promptSaveToShelf } from '../../utils/shelfPrompt';
@@ -17,6 +18,10 @@ import Avatar from '../../components/Avatar';
 import BookCover from '../../components/BookCover';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import KeyboardAvoider from '../../components/KeyboardAvoider';
+import BookFinder from '../../components/BookFinder';
+import OfferPicker from '../../components/OfferPicker';
+import { getAvailableListings } from '../../services/postsService';
+import { openToText } from '../../utils/openTo';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const IMAGE_WIDTH = (SCREEN_WIDTH - 48) / 2; // Two images with padding and gap
@@ -39,6 +44,10 @@ export default function BookDetailScreen({ navigation }: Props) {
   const [showSwapModal, setShowSwapModal] = useState(false);
   const [swapMessage, setSwapMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [myListings, setMyListings] = useState<Post[]>([]);
+  const [offer, setOffer] = useState<SwapOffer | null>(null);
+  const [offerUnsure, setOfferUnsure] = useState(false);
+  const [findingOffer, setFindingOffer] = useState(false);
 
   useEffect(() => {
     loadPost();
@@ -106,6 +115,11 @@ export default function BookDetailScreen({ navigation }: Props) {
     }
   };
 
+  // Lending and giving away don't ask for a book back. Listings from before swap
+  // types existed count as trades.
+  const isTrade = !post?.swap_type || post.swap_type === 'trade';
+  const canSend = !submitting && (!isTrade || !!offer || offerUnsure);
+
   const handleUserPress = () => {
     if (!post?.user) return;
 
@@ -118,6 +132,9 @@ export default function BookDetailScreen({ navigation }: Props) {
 
   const handleRequestSwap = () => {
     setShowSwapModal(true);
+    if (isTrade && session?.user.id) {
+      getAvailableListings(session.user.id).then(setMyListings).catch(() => {});
+    }
   };
 
   const submitSwapRequest = async () => {
@@ -129,11 +146,14 @@ export default function BookDetailScreen({ navigation }: Props) {
         session.user.id,
         post.user_id,
         post.id,
-        swapMessage.trim() || undefined
+        swapMessage.trim() || undefined,
+        isTrade ? offer : null
       );
 
       setShowSwapModal(false);
       setSwapMessage('');
+      setOffer(null);
+      setOfferUnsure(false);
       setCanSwap(false); // Can't request again
 
       Alert.alert(
@@ -159,6 +179,25 @@ export default function BookDetailScreen({ navigation }: Props) {
     return <LoadingSpinner fullScreen />;
   }
 
+  if (findingOffer) {
+    return (
+      <BookFinder
+        title="Choose a Book to Offer"
+        onSelect={(b) => {
+          setOffer({ title: b.title, author: b.author, coverUrl: b.cover_image_url });
+          setOfferUnsure(false);
+          setFindingOffer(false);
+          setShowSwapModal(true);
+        }}
+        onCancel={() => {
+          setFindingOffer(false);
+          setShowSwapModal(true);
+        }}
+      />
+    );
+  }
+
+  const openTo = openToText(post);
   const isOwnPost = post.user_id === session?.user.id;
   const hasUserPhoto = !!post.image_url;
   const hasCoverUrl = !!post.cover_image_url;
@@ -256,6 +295,17 @@ export default function BookDetailScreen({ navigation }: Props) {
               </View>
             )}
           </View>
+
+          {/* Open to */}
+          {isTrade && (openTo.genres || openTo.note) && (
+            <View style={{ backgroundColor: ink.surface, borderRadius: 12, padding: 14, marginBottom: 16 }}>
+              <Text style={{ fontSize: 13, color: ink.muted, marginBottom: 4 }}>Open to</Text>
+              {openTo.genres && <Text style={{ fontSize: 16, fontWeight: '600', color: ink.strong }}>{openTo.genres}</Text>}
+              {openTo.note && (
+                <Text style={{ fontSize: 15, color: ink.body, marginTop: openTo.genres ? 4 : 0 }}>"{openTo.note}"</Text>
+              )}
+            </View>
+          )}
 
           {/* Availability */}
           <View
@@ -383,13 +433,40 @@ export default function BookDetailScreen({ navigation }: Props) {
         onRequestClose={() => setShowSwapModal(false)}
       >
         <KeyboardAvoider className="flex-1 justify-end bg-black/50">
-          <View className="bg-white dark:bg-gray-900 rounded-t-3xl px-6 pt-6 pb-10">
+          <View className="bg-white dark:bg-gray-900 rounded-t-3xl px-6 pt-6 pb-10" style={{ maxHeight: '92%' }}>
             <View className="flex-row justify-between items-center mb-4">
               <Text style={{ fontSize: 20, fontWeight: '700', color: ink.heading }}>Request Swap</Text>
               <TouchableOpacity onPress={() => setShowSwapModal(false)}>
                 <Text style={{ fontSize: 16, color: ink.muted }}>Cancel</Text>
               </TouchableOpacity>
             </View>
+
+            <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            {isTrade && (openTo.genres || openTo.note) && (
+              <Text style={{ fontSize: 14, color: ink.muted, marginBottom: 14 }}>
+                @{post?.user?.username} is open to: {[openTo.genres, openTo.note && `"${openTo.note}"`].filter(Boolean).join(' · ')}
+              </Text>
+            )}
+
+            {isTrade && (
+              <OfferPicker
+                listings={myListings}
+                offer={offer}
+                unsure={offerUnsure}
+                onPick={(o) => {
+                  setOffer(o);
+                  setOfferUnsure(false);
+                }}
+                onUnsure={() => {
+                  setOffer(null);
+                  setOfferUnsure(true);
+                }}
+                onSearch={() => {
+                  setShowSwapModal(false);
+                  setFindingOffer(true);
+                }}
+              />
+            )}
 
             <Text style={{ fontSize: 15, color: ink.muted, marginBottom: 16 }}>
               Send a message with your request to @{post?.user?.username} (optional)
@@ -417,11 +494,12 @@ export default function BookDetailScreen({ navigation }: Props) {
             <Text style={{ fontSize: 13, color: ink.subtle, marginTop: 8, textAlign: 'right' }}>
               {swapMessage.length}/500
             </Text>
+            </ScrollView>
 
             <TouchableOpacity
               onPress={submitSwapRequest}
-              disabled={submitting}
-              className={`py-4 rounded-xl mt-4 ${submitting ? 'bg-green-300' : 'bg-green-500'}`}
+              disabled={!canSend}
+              className={`py-4 rounded-xl mt-4 ${canSend ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-700'}`}
             >
               <Text style={{ fontSize: 17, fontWeight: '600', color: '#fff', textAlign: 'center' }}>
                 {submitting ? 'Sending...' : 'Send Request'}

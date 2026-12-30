@@ -10,6 +10,15 @@ export type VenueCategory =
   | 'community_space'
   | 'other';
 
+// The book a requester puts up for a trade. postId is set when it's one of their
+// own listings, and left out when they searched for it.
+export interface SwapOffer {
+  postId?: string;
+  title: string;
+  author?: string | null;
+  coverUrl?: string | null;
+}
+
 export interface Swap {
   id: string;
   requester_id: string;
@@ -17,6 +26,10 @@ export interface Swap {
   post_id: string;
   status: SwapStatus;
   request_message?: string;
+  offered_post_id?: string | null;
+  offered_title?: string | null; // null = not said, or "not sure yet"
+  offered_author?: string | null;
+  offered_cover_url?: string | null;
   requester_confirmed_complete: boolean;
   owner_confirmed_complete: boolean;
   created_at: string;
@@ -55,6 +68,7 @@ export interface Swap {
     cover_image_url?: string;
     image_url?: string;
     availability?: string;
+    swap_type?: string;
   };
   messages?: { created_at: string }[]; // inbox only: just the latest
   unread_count?: number;

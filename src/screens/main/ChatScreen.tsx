@@ -639,6 +639,7 @@ export default function ChatScreen({ navigation }: Props) {
           <Text style={{ fontSize: 16, fontWeight: '600', color: ink.heading }}>@{otherUser?.username}</Text>
           <Text style={{ fontSize: 13, color: ink.muted }} numberOfLines={1}>
             {swap.post?.title}
+            {swap.offered_title ? ` ⇄ ${swap.offered_title}` : ''}
           </Text>
         </View>
       </View>

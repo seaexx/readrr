@@ -1,5 +1,5 @@
 import { supabase } from '../config/supabase';
-import { Swap, SwapEndReason, VenueCategory } from '../models/Swap';
+import { Swap, SwapEndReason, SwapOffer, VenueCategory } from '../models/Swap';
 import { sendPushNotification } from './notificationsService';
 
 // Check if user can request a swap for a post
@@ -22,7 +22,8 @@ export async function createSwapRequest(
   requesterId: string,
   ownerId: string,
   postId: string,
-  message?: string
+  message?: string,
+  offer?: SwapOffer | null
 ): Promise<Swap> {
   const { data, error } = await supabase
     .from('swaps')
@@ -31,6 +32,12 @@ export async function createSwapRequest(
       owner_id: ownerId,
       post_id: postId,
       request_message: message || null,
+      ...(offer && {
+        offered_post_id: offer.postId ?? null,
+        offered_title: offer.title,
+        offered_author: offer.author ?? null,
+        offered_cover_url: offer.coverUrl ?? null,
+      }),
       status: 'pending',
     })
     .select()
@@ -48,7 +55,9 @@ export async function createSwapRequest(
     sendPushNotification(
       ownerId,
       'New swap request!',
-      `@${requester.username} wants to swap for "${post.title}"`,
+      offer
+        ? `@${requester.username} offers "${offer.title}" for "${post.title}"`
+        : `@${requester.username} wants to swap for "${post.title}"`,
       { type: 'swap_request', swapId: data.id, postId }
     ).catch(() => {});
   }
@@ -63,7 +72,7 @@ export async function getReceivedSwaps(userId: string): Promise<Swap[]> {
     .select(`
       *,
       requester:users!swaps_requester_id_fkey(id, username, avatar_url),
-      post:posts(id, title, author, cover_image_url, image_url),
+      post:posts(id, title, author, cover_image_url, image_url, swap_type),
       messages(created_at)
     `)
     .eq('owner_id', userId)
@@ -83,7 +92,7 @@ export async function getSentSwaps(userId: string): Promise<Swap[]> {
     .select(`
       *,
       owner:users!swaps_owner_id_fkey(id, username, avatar_url),
-      post:posts(id, title, author, cover_image_url, image_url),
+      post:posts(id, title, author, cover_image_url, image_url, swap_type),
       messages(created_at)
     `)
     .eq('requester_id', userId)
@@ -104,7 +113,7 @@ export async function getSwap(swapId: string): Promise<Swap | null> {
       *,
       requester:users!swaps_requester_id_fkey(id, username, avatar_url, city),
       owner:users!swaps_owner_id_fkey(id, username, avatar_url, city),
-      post:posts(id, title, author, cover_image_url, image_url, availability)
+      post:posts(id, title, author, cover_image_url, image_url, availability, swap_type)
     `)
     .eq('id', swapId)
     .single();

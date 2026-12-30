@@ -111,7 +111,9 @@ export default function InboxScreen({ navigation }: Props) {
   const handleAccept = async (swap: Swap) => {
     Alert.alert(
       'Accept Swap Request',
-      `Accept swap request from @${swap.requester?.username}?`,
+      swap.offered_title
+        ? `Swap "${swap.post?.title}" for @${swap.requester?.username}'s "${swap.offered_title}"?`
+        : `Accept swap request from @${swap.requester?.username}?`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -160,6 +162,31 @@ export default function InboxScreen({ navigation }: Props) {
     }
   };
 
+  // The book put up in return. Tappable when it's a listing, so the owner can
+  // check its condition and photo before accepting.
+  const renderOffer = (swap: Swap, label: string) => {
+    if (!swap.offered_title) {
+      return swap.status === 'pending' && swap.post?.swap_type === 'trade' && label === 'Offering' ? (
+        <Text style={{ fontSize: 13, color: ink.muted, marginTop: 4 }}>No book offered yet</Text>
+      ) : null;
+    }
+    const postId = swap.offered_post_id;
+    return (
+      <TouchableOpacity
+        disabled={!postId}
+        onPress={() => navigation.navigate('BookDetail', { postId })}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8, padding: 8, borderRadius: 8, backgroundColor: ink.isDark ? '#111827' : ink.surface }}
+      >
+        <BookCover coverUrl={swap.offered_cover_url ?? undefined} width={28} height={40} style={{ borderRadius: 3 }} />
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: 12, color: ink.muted }}>{label}</Text>
+          <Text style={{ fontSize: 14, fontWeight: '600', color: ink.strong }} numberOfLines={1}>{swap.offered_title}</Text>
+        </View>
+        {postId && <Text style={{ fontSize: 13, color: '#38B6FF' }}>View</Text>}
+      </TouchableOpacity>
+    );
+  };
+
   const renderReceivedItem = ({ item: swap }: { item: Swap }) => (
     <TouchableOpacity
       onPress={() => handleSwapPress(swap)}
@@ -197,6 +224,8 @@ export default function InboxScreen({ navigation }: Props) {
           <Text style={{ fontSize: 14, color: ink.body }} numberOfLines={1}>
             {swap.post?.title}
           </Text>
+
+          {renderOffer(swap, 'Offering')}
 
           {swap.request_message && (
             <Text style={{ fontSize: 13, color: ink.muted, marginTop: 4 }} numberOfLines={2}>
@@ -287,6 +316,8 @@ export default function InboxScreen({ navigation }: Props) {
           <Text style={{ fontSize: 14, color: ink.body }} numberOfLines={1}>
             {swap.post?.title}
           </Text>
+
+          {renderOffer(swap, 'You offered')}
 
           {swap.request_message && (
             <Text style={{ fontSize: 13, color: ink.muted, marginTop: 4 }} numberOfLines={2}>

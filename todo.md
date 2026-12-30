@@ -52,14 +52,20 @@ CLI-linked and fully migrated; push is provisioned; the app has an app-wide seri
 - [ ] **Test push + barcode scan on a REAL device** — once the env-fixed build is installed.
 
 ### Swaps that don't work out (2026-12-30, from tester feedback)
-Agreed with berry: all three, in this order. Swaps only for now.
-- [ ] **1. End without swapping** (branch `feat/end-swap`, migration 026 not applied yet): either person, private
-      reason, no swap counted, listing stays. After 7 quiet days the chat and inbox ask "Still swapping?";
-      nothing ends by itself.
-- [ ] **2. Offer a book in the request:** one of your listings or a search; "Not sure yet, let's chat" allowed.
-- [ ] **3. "Open to" on listings:** up to three genres or anything, plus a short note. Guidance, not a rule.
-- [ ] **Tighten swap permissions:** either person can currently change any field on a swap directly through the
-      API (accept their own request, mark it completed), and ratings don't check that a swap was completed.
+Built on `feat/end-swap`, local only. **On hold until Apple's review finishes: don't push, merge, apply
+026-028 or publish an update before then.** Not yet seen running in the app.
+- [x] **End without swapping** (026): either person, private reason, no swap counted, listing stays. After 7
+      quiet days the chat and inbox ask "Still swapping?"; nothing ends by itself.
+- [x] **Offer a book in a trade request** (027): one of your listings or a search; "Not sure yet" allowed.
+      Lend and Gift don't ask. `offered_post_id` must never get a foreign key (see the note in 027).
+- [x] **"Open to" on trade listings** (027): up to three genres or anything, plus a short note.
+- [x] **Swap permissions** (028): no self-accepting, no fake completions or ratings, no editing messages, and
+      no setting your own swap count or star rating.
+- [ ] **After approval, in order:** unblock `readrr_demo` on the review account, apply 026-028, test on a
+      preview build, PR and merge, then `eas update` to production. The app change needs the migrations first.
+- [ ] **Privacy: profile rows expose too much.** Any signed-in user can read everyone's email, saved location
+      and push token through the API. Fixing it needs an app update first (it loads `users` with `*`, and
+      pushes are sent from the phone), then hiding those columns.
 
 ### App Store submission (2026-12-28)
 - [x] iPhone only (`supportsTablet: false`), so no iPad screenshots. Needs the new build attached.
