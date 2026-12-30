@@ -1,4 +1,5 @@
 export type SwapStatus = 'pending' | 'accepted' | 'declined' | 'completed' | 'cancelled';
+export type SwapEndReason = 'wrong_book' | 'no_time' | 'no_reply' | 'changed_mind';
 export type MeetupStatus = 'none' | 'proposed' | 'agreed';
 export type VenueCategory =
   | 'coffee_shop'
@@ -22,6 +23,8 @@ export interface Swap {
   updated_at: string;
   accepted_at?: string;
   completed_at?: string;
+  ended_by?: string | null; // set when an accepted swap was ended without swapping
+  ended_at?: string | null;
 
   // Meetup location coordination
   meetup_status: MeetupStatus;
@@ -51,6 +54,8 @@ export interface Swap {
     author?: string;
     cover_image_url?: string;
     image_url?: string;
+    availability?: string;
   };
+  messages?: { created_at: string }[]; // inbox only: just the latest
   unread_count?: number;
 }

@@ -14,6 +14,7 @@ import Avatar from '../../components/Avatar';
 import BookCover from '../../components/BookCover';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import { getBlockedUserIds } from '../../services/blockService';
+import { isSwapQuiet } from '../../utils/swapActivity';
 
 interface Props {
   navigation: any;
@@ -231,7 +232,9 @@ export default function InboxScreen({ navigation }: Props) {
       {swap.status === 'accepted' && (
         <View className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
           <Text style={{ fontSize: 13, color: '#38B6FF', textAlign: 'center' }}>
-            Tap to open chat →
+            {isSwapQuiet(swap.updated_at, swap.messages?.[0]?.created_at)
+              ? 'Quiet for a week. Still swapping? →'
+              : 'Tap to open chat →'}
           </Text>
         </View>
       )}
@@ -305,7 +308,9 @@ export default function InboxScreen({ navigation }: Props) {
       {swap.status === 'accepted' && (
         <View className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
           <Text style={{ fontSize: 13, color: '#38B6FF', textAlign: 'center' }}>
-            Tap to open chat →
+            {isSwapQuiet(swap.updated_at, swap.messages?.[0]?.created_at)
+              ? 'Quiet for a week. Still swapping? →'
+              : 'Tap to open chat →'}
           </Text>
         </View>
       )}

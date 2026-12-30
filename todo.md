@@ -51,6 +51,16 @@ CLI-linked and fully migrated; push is provisioned; the app has an app-wide seri
   - [ ] **Legal review** still outstanding — especially the sign-ups section.
 - [ ] **Test push + barcode scan on a REAL device** — once the env-fixed build is installed.
 
+### Swaps that don't work out (2026-12-30, from tester feedback)
+Agreed with berry: all three, in this order. Swaps only for now.
+- [ ] **1. End without swapping** (branch `feat/end-swap`, migration 026 not applied yet): either person, private
+      reason, no swap counted, listing stays. After 7 quiet days the chat and inbox ask "Still swapping?";
+      nothing ends by itself.
+- [ ] **2. Offer a book in the request:** one of your listings or a search; "Not sure yet, let's chat" allowed.
+- [ ] **3. "Open to" on listings:** up to three genres or anything, plus a short note. Guidance, not a rule.
+- [ ] **Tighten swap permissions:** either person can currently change any field on a swap directly through the
+      API (accept their own request, mark it completed), and ratings don't check that a swap was completed.
+
 ### App Store submission (2026-12-28)
 - [x] iPhone only (`supportsTablet: false`), so no iPad screenshots. Needs the new build attached.
 - [x] Screenshots for the medium Dynamic Island iPhone: `marketing/app-store-screenshots/` (local only).
