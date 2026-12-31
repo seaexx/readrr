@@ -115,7 +115,7 @@ emulator 2026-12-27, not yet on a real phone.
       Play Console (Google's API can't do the first one), after that `eas submit --platform android`.
 - [ ] **Closed test:** personal Play accounts need 12+ testers opted in for 14 days in a row before production.
 - [x] Listing text and form answers: `docs/google-play.md`; icon + feature graphic: `marketing/google-play/` (local).
-- [ ] Phone screenshots on the Android emulator.
+- [x] Phone screenshots: `marketing/google-play/1-4` (local, demo accounts only).
 - [ ] Fill in the Play forms: Data safety, content rating, target audience, account deletion URL
       `https://readrr.app/delete-account` (page is in `web/`, live once merged to `main`).
 
