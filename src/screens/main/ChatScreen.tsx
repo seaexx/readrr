@@ -25,6 +25,7 @@ import {
   keepSwapOpen,
 } from '../../services/swapsService';
 import { getMessages, sendMessage, markMessagesAsRead } from '../../services/messagesService';
+import { updatePostAvailability } from '../../services/postsService';
 import { hasRated } from '../../services/ratingsService';
 import Avatar from '../../components/Avatar';
 import LoadingSpinner from '../../components/LoadingSpinner';
@@ -215,6 +216,41 @@ export default function ChatScreen({ navigation }: Props) {
     }
   };
 
+  // The requested book comes off the listings by itself once both confirm. The
+  // offered one might not be what changed hands, so ask whoever listed it.
+  const askAboutOfferedBook = async () => {
+    if (!swap?.offered_post_id || swap.requester_id !== session?.user.id) return;
+    const offeredId = swap.offered_post_id;
+    const { data: offered } = await supabase
+      .from('posts')
+      .select('title, availability')
+      .eq('id', offeredId)
+      .maybeSingle();
+    if (offered?.availability !== 'available') return;
+
+    await new Promise<void>((resolve) => {
+      Alert.alert(
+        'Did you swap this one too?',
+        `"${offered.title}" is still listed as available.`,
+        [
+          { text: 'Keep It Listed', style: 'cancel', onPress: () => resolve() },
+          {
+            text: 'Yes, Swapped',
+            onPress: async () => {
+              try {
+                await updatePostAvailability(offeredId, 'swapped');
+              } catch {
+                Alert.alert('Error', "Couldn't update that listing. You can change it from your profile.");
+              }
+              resolve();
+            },
+          },
+        ],
+        { cancelable: false }
+      );
+    });
+  };
+
   const handleMarkComplete = () => {
     if (!swap || !session?.user.id) return;
 
@@ -248,6 +284,7 @@ export default function ChatScreen({ navigation }: Props) {
             setCompleting(true);
             try {
               const { bothConfirmed } = await confirmSwapComplete(swapId);
+              await askAboutOfferedBook().catch(() => {});
 
               if (bothConfirmed) {
                 const alreadyRated = await hasRated(swapId, session.user.id);

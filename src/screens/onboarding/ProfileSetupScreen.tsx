@@ -176,7 +176,6 @@ export default function ProfileSetupScreen({ navigation }: Props) {
           .from('users')
           .insert({
             id: userId,
-            email: user.email!,
             username,
             avatar_url: avatarUrl,
           })

@@ -4,11 +4,9 @@ import { Session, User } from '@supabase/supabase-js';
 interface UserProfile {
   id: string;
   username: string;
-  email: string;
   avatar_url: string | null;
   city: string | null;
   bio: string | null;
-  location?: unknown; // PostGIS geography (opaque on the client)
   avg_rating: number;
   total_swaps: number;
   created_at: string;

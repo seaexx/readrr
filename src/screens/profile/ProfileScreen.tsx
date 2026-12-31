@@ -19,6 +19,7 @@ import { fonts } from '../../theme/fonts';
 import { useThemeColors } from '../../theme/colors';
 import { ThemePreference, getThemePreference, setThemePreference } from '../../theme/colorSchemePreference';
 import { getUserPosts, deletePost, updatePostAvailability } from '../../services/postsService';
+import { unregisterPushNotifications } from '../../services/notificationsService';
 import { deleteUserFiles } from '../../services/storageService';
 import { getPostSwapImpact } from '../../services/swapsService';
 import { Post } from '../../models/Post';
@@ -90,7 +91,9 @@ export default function ProfileScreen({ navigation }: Props) {
         text: 'Sign Out',
         style: 'destructive',
         onPress: async () => {
-          await supabase.auth.signOut();
+          await unregisterPushNotifications();
+          // 'local' leaves the account signed in on the person's other devices.
+          await supabase.auth.signOut({ scope: 'local' });
           reset();
         },
       },

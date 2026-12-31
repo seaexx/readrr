@@ -30,7 +30,7 @@ interface Props {
 
 export default function EditProfileScreen({ navigation }: Props) {
   const ink = useThemeColors();
-  const { profile, setProfile } = useAuthStore();
+  const { profile, setProfile, session } = useAuthStore();
 
   const [avatarUri, setAvatarUri] = useState<string | null>(profile?.avatar_url || null);
   const [username, setUsername] = useState(profile?.username || '');
@@ -129,11 +129,6 @@ export default function EditProfileScreen({ navigation }: Props) {
         bio: bio.trim() || null,
       };
       if (usernameChanged) updates.username = username;
-      // A picked city gives rough coordinates for nearby swaps + wishlist alerts.
-      // Don't overwrite a precise GPS location the Feed already saved.
-      if (cityCoords && !profile.location) {
-        updates.location = `POINT(${cityCoords.longitude} ${cityCoords.latitude})`;
-      }
 
       const { data, error } = await supabase
         .from('users')
@@ -143,6 +138,15 @@ export default function EditProfileScreen({ navigation }: Props) {
         .single();
 
       if (error) throw error;
+
+      // A picked city gives rough coordinates for nearby swaps + wishlist alerts.
+      // The DB ignores it if the Feed already saved a precise location.
+      if (cityCoords) {
+        await supabase.rpc('save_city_location', {
+          lat: cityCoords.latitude,
+          lon: cityCoords.longitude,
+        });
+      }
 
       setProfile(data);
       Alert.alert('Success', 'Profile updated successfully');
@@ -223,7 +227,7 @@ export default function EditProfileScreen({ navigation }: Props) {
             {/* Email (read-only) */}
             <Text className="text-sm text-gray-500 dark:text-gray-400 mb-2">Email</Text>
             <View className="bg-gray-100 dark:bg-gray-800 rounded-xl px-4 py-4 mb-4">
-              <Text className="text-gray-600 dark:text-gray-300">{profile.email}</Text>
+              <Text className="text-gray-600 dark:text-gray-300">{session?.user.email}</Text>
             </View>
 
             {/* City */}

@@ -54,21 +54,6 @@ export default function SignUpScreen({ navigation }: Props) {
 
     setLoading(true);
     try {
-      // Check if email already exists in users table
-      const { data: existingUser } = await supabase
-        .from('users')
-        .select('email')
-        .eq('email', email.toLowerCase().trim())
-        .maybeSingle();
-
-      if (existingUser) {
-        Alert.alert(
-          'Email Already Exists',
-          'An account with this email already exists. Please sign in instead.'
-        );
-        return;
-      }
-
       // Create auth user
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: email.toLowerCase().trim(),
