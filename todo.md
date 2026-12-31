@@ -5,7 +5,7 @@ so we can pause cleanly and resume without re-deriving context. Keep it current.
 
 - **Deep feature audit:** [`docs/PROGRESS.md`](docs/PROGRESS.md) (the "what's built" reference).
 - **This file:** the prioritized "what to do next" list.
-- **Last updated:** 2026-12-28
+- **Last updated:** 2026-12-31
 
 ---
 
@@ -52,8 +52,7 @@ CLI-linked and fully migrated; push is provisioned; the app has an app-wide seri
 - [ ] **Test push + barcode scan on a REAL device** — once the env-fixed build is installed.
 
 ### Swaps that don't work out (2026-12-30, from tester feedback)
-Built on `feat/end-swap`, local only. **On hold until Apple's review finishes: don't push, merge, apply
-026-028 or publish an update before then.** Not yet seen running in the app.
+Built on `feat/end-swap`. Apple approved the app (2026-12-31), so the hold is over. Not yet seen running.
 - [x] **End without swapping** (026): either person, private reason, no swap counted, listing stays. After 7
       quiet days the chat and inbox ask "Still swapping?"; nothing ends by itself.
 - [x] **Offer a book in a trade request** (027): one of your listings or a search; "Not sure yet" allowed.
@@ -61,11 +60,19 @@ Built on `feat/end-swap`, local only. **On hold until Apple's review finishes: d
 - [x] **"Open to" on trade listings** (027): up to three genres or anything, plus a short note.
 - [x] **Swap permissions** (028): no self-accepting, no fake completions or ratings, no editing messages, and
       no setting your own swap count or star rating.
-- [ ] **After approval, in order:** unblock `readrr_demo` on the review account, apply 026-028, test on a
+- [ ] **After approval, in order:** unblock `readrr_demo` on the review account, apply 026-030, test on a
       preview build, PR and merge, then `eas update` to production. The app change needs the migrations first.
-- [ ] **Privacy: profile rows expose too much.** Any signed-in user can read everyone's email, saved location
-      and push token through the API. Fixing it needs an app update first (it loads `users` with `*`, and
-      pushes are sent from the phone), then hiding those columns.
+- [x] After a trade, the requester is asked if the offered book was swapped too, and can take it off.
+- [~] **Privacy (029, built, not applied):** any signed-in user can read everyone's email, location and push
+      token, and the exact place each book was listed from. 029 moves them to the `private` schema. Released app
+      versions keep working: `users.location`, `users.fcm_token` and `posts.location` stay as always-NULL inboxes
+      that triggers empty, so never drop them. Distances are now measured to a ~1 km grid square.
+- [~] **Pushes are sent by the database (029):** adding a `notifications` row sends the push through `pg_net`.
+- [x] Signing out only signs out this phone and stops its pushes. "Poor" condition is accepted (030).
+- [ ] **Notifications can be faked:** a signed-in user can still insert a notification with any text for anyone
+      who hasn't blocked them. Fix: have the database write them from likes, comments, swaps and messages.
+- [ ] **Nobody is alerted to new reports.** Check the `reports` table, or add an email alert.
+- [ ] **By about February 2027:** move to the iOS 27 SDK (Xcode 27). Apple refuses older uploads from April 2027.
 
 ### App Store submission (2026-12-28)
 - [x] iPhone only (`supportsTablet: false`), so no iPad screenshots. Needs the new build attached.
@@ -106,9 +113,10 @@ emulator 2026-12-27, not yet on a real phone.
 - [ ] **Store build:** `eas build --platform android --profile production`; upload the first `.aab` by hand in
       Play Console (Google's API can't do the first one), after that `eas submit --platform android`.
 - [ ] **Closed test:** personal Play accounts need 12+ testers opted in for 14 days in a row before production.
-- [ ] Play forms: Data safety, content rating, target audience, account deletion URL
+- [x] Listing text and form answers: `docs/google-play.md`; icon + feature graphic: `marketing/google-play/` (local).
+- [ ] Phone screenshots on the Android emulator.
+- [ ] Fill in the Play forms: Data safety, content rating, target audience, account deletion URL
       `https://readrr.app/delete-account` (page is in `web/`, live once merged to `main`).
-- [ ] App listing "Poor" condition is rejected by the DB (`posts_condition_check`): drop the option or allow it.
 
 **Store review accounts** — `node scripts/seed-review-accounts.mjs` creates/resets them (asks for the
 password; keep it in a password manager, never here). Reviewers use `review@readrr.app`. Re-run it before
@@ -123,7 +131,7 @@ each submission. Notes to paste into App Store Connect and Play Console → App 
 - [x] **Swap completion races + repeat cancel/decline** (#3, godfrey) — migration **021** applied to the
       live DB 2026-11-26: `confirm_swap_complete()` RPC completes a swap atomically; active-request
       uniqueness is now a partial index (pending/accepted only).
-- [ ] ⏸ **On hold (2026-11-26, your call): move push sending to the server.** Pushes are sent from the *actor's* phone, so a comment only
+- [~] **Move push sending to the server: done in 029 (above).** Was: Pushes are sent from the *actor's* phone, so a comment only
       notifies if the commenter runs a recent app version, and every signed-in user can read others'
       `fcm_token` to do it. Send from the DB/Edge Function instead (empty `supabase/functions/
       notification-delivery/` folder is the placeholder), then lock `fcm_token` down.
