@@ -139,6 +139,21 @@ export async function getUserPosts(userId: string, limit = 20, offset = 0): Prom
   return data || [];
 }
 
+// A user's own listings that are still up for swap, to offer in a trade.
+export async function getAvailableListings(userId: string): Promise<Post[]> {
+  const { data, error } = await supabase
+    .from('posts')
+    .select('*')
+    .eq('user_id', userId)
+    .eq('post_type', 'swap')
+    .eq('availability', 'available')
+    .order('created_at', { ascending: false })
+    .limit(30);
+
+  if (error) throw error;
+  return data || [];
+}
+
 export async function deletePost(postId: string): Promise<void> {
   const { error } = await supabase
     .from('posts')

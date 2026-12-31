@@ -17,6 +17,8 @@ export interface Post {
   condition?: Condition;
   genre?: string;
   swap_type?: SwapType;
+  open_to_genres?: string[] | null; // null = not said, [] = anything
+  open_to_note?: string | null;
   availability?: Availability;
   location?: string; // WKT format: POINT(lng lat)
   distance_miles?: number; // Populated by get_nearby_swap_posts RPC
@@ -71,6 +73,8 @@ export interface CreatePostInput {
   condition?: Condition | null;
   genre?: string | null;
   swap_type?: SwapType | null;
+  open_to_genres?: string[] | null;
+  open_to_note?: string | null;
   availability?: Availability;
   location?: string | null; // WKT format: POINT(lng lat)
 }

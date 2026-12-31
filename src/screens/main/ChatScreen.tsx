@@ -14,26 +14,31 @@ import SafeAreaView from '../../components/SafeAreaView';
 import { useRoute } from '@react-navigation/native';
 import { supabase } from '../../config/supabase';
 import { useAuthStore } from '../../store/authStore';
-import { Swap } from '../../models/Swap';
+import { Swap, SwapEndReason } from '../../models/Swap';
 import { Message } from '../../models/Message';
 import {
   getSwap,
   confirmSwapComplete,
   acceptMeetup,
   clearMeetup,
+  endSwap,
+  keepSwapOpen,
 } from '../../services/swapsService';
 import { getMessages, sendMessage, markMessagesAsRead } from '../../services/messagesService';
+import { updatePostAvailability } from '../../services/postsService';
 import { hasRated } from '../../services/ratingsService';
 import Avatar from '../../components/Avatar';
 import LoadingSpinner from '../../components/LoadingSpinner';
 import RatingModal from '../../components/RatingModal';
 import MeetupModal from '../../components/MeetupModal';
+import EndSwapModal from '../../components/EndSwapModal';
 import { sendPushNotification } from '../../services/notificationsService';
 import { Coffee, Books, Storefront, Martini, UsersThree, Buildings, MapPin, Confetti, ChatCircle, Check, PaperPlaneRight, Hourglass } from 'phosphor-react-native';
 import { fonts } from '../../theme/fonts';
 import { useThemeColors } from '../../theme/colors';
 import KeyboardAvoider from '../../components/KeyboardAvoider';
 import { writeErrorMessage } from '../../utils/moderation';
+import { isSwapQuiet } from '../../utils/swapActivity';
 
 const CATEGORY_META: Record<string, { label: string; icon: React.ComponentType<any>; bg: string; text: string }> = {
   coffee_shop:      { label: 'Coffee Shop',    icon: Coffee,      bg: '#fef3c7', text: '#92400e' },
@@ -63,6 +68,8 @@ export default function ChatScreen({ navigation }: Props) {
   const [completing, setCompleting] = useState(false);
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [showMeetupModal, setShowMeetupModal] = useState(false);
+  const [showEndModal, setShowEndModal] = useState(false);
+  const [ending, setEnding] = useState(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [meetupLoading, setMeetupLoading] = useState(false);
   const [isCounterProposal, setIsCounterProposal] = useState(false);
@@ -209,6 +216,41 @@ export default function ChatScreen({ navigation }: Props) {
     }
   };
 
+  // The requested book comes off the listings by itself once both confirm. The
+  // offered one might not be what changed hands, so ask whoever listed it.
+  const askAboutOfferedBook = async () => {
+    if (!swap?.offered_post_id || swap.requester_id !== session?.user.id) return;
+    const offeredId = swap.offered_post_id;
+    const { data: offered } = await supabase
+      .from('posts')
+      .select('title, availability')
+      .eq('id', offeredId)
+      .maybeSingle();
+    if (offered?.availability !== 'available') return;
+
+    await new Promise<void>((resolve) => {
+      Alert.alert(
+        'Did you swap this one too?',
+        `"${offered.title}" is still listed as available.`,
+        [
+          { text: 'Keep It Listed', style: 'cancel', onPress: () => resolve() },
+          {
+            text: 'Yes, Swapped',
+            onPress: async () => {
+              try {
+                await updatePostAvailability(offeredId, 'swapped');
+              } catch {
+                Alert.alert('Error', "Couldn't update that listing. You can change it from your profile.");
+              }
+              resolve();
+            },
+          },
+        ],
+        { cancelable: false }
+      );
+    });
+  };
+
   const handleMarkComplete = () => {
     if (!swap || !session?.user.id) return;
 
@@ -235,12 +277,14 @@ export default function ChatScreen({ navigation }: Props) {
       'Have you successfully completed this book swap in person?',
       [
         { text: 'Cancel', style: 'cancel' },
+        { text: "No, It Didn't Happen", onPress: () => setShowEndModal(true) },
         {
           text: 'Yes, Complete',
           onPress: async () => {
             setCompleting(true);
             try {
               const { bothConfirmed } = await confirmSwapComplete(swapId);
+              await askAboutOfferedBook().catch(() => {});
 
               if (bothConfirmed) {
                 const alreadyRated = await hasRated(swapId, session.user.id);
@@ -269,6 +313,46 @@ export default function ChatScreen({ navigation }: Props) {
         },
       ]
     );
+  };
+
+  const handleEndSwap = async (reason: SwapEndReason) => {
+    if (!swap || !session?.user.id) return;
+    setEnding(true);
+    try {
+      await endSwap(swapId, reason);
+      const amOwner = swap.owner_id === session.user.id;
+      const recipient = amOwner ? swap.requester : swap.owner;
+      const myUsername = amOwner ? swap.owner?.username : swap.requester?.username;
+      if (recipient?.id) {
+        sendPushNotification(
+          recipient.id,
+          'Swap ended',
+          `@${myUsername} ended the swap for "${swap.post?.title}". No swap was counted.`,
+          { type: 'swap_ended', swapId }
+        ).catch(() => {});
+      }
+      setShowEndModal(false);
+      navigation.goBack();
+    } catch (error) {
+      console.error('Error ending swap:', error);
+      setShowEndModal(false);
+      Alert.alert('Error', 'Failed to end the swap. Please try again.');
+      // The other person may have just ended or completed it.
+      const updated = await getSwap(swapId);
+      if (updated) setSwap(updated);
+    } finally {
+      setEnding(false);
+    }
+  };
+
+  const handleKeepOpen = async () => {
+    try {
+      await keepSwapOpen(swapId);
+      const updated = await getSwap(swapId);
+      if (updated) setSwap(updated);
+    } catch {
+      Alert.alert('Error', 'Something went wrong. Please try again.');
+    }
   };
 
   const handleAcceptMeetup = async () => {
@@ -381,6 +465,8 @@ export default function ChatScreen({ navigation }: Props) {
   const myConfirmation = isOwner ? swap.owner_confirmed_complete : swap.requester_confirmed_complete;
   const theirConfirmation = isOwner ? swap.requester_confirmed_complete : swap.owner_confirmed_complete;
   const anyoneConfirmed = myConfirmation || theirConfirmation;
+  const ended = swap.status !== 'accepted';
+  const quiet = !ended && !anyoneConfirmed && isSwapQuiet(swap.updated_at, messages[messages.length - 1]?.created_at);
 
   // Meetup card derived values
   const meetupStatus = swap.meetup_status ?? 'none';
@@ -590,6 +676,7 @@ export default function ChatScreen({ navigation }: Props) {
           <Text style={{ fontSize: 16, fontWeight: '600', color: ink.heading }}>@{otherUser?.username}</Text>
           <Text style={{ fontSize: 13, color: ink.muted }} numberOfLines={1}>
             {swap.post?.title}
+            {swap.offered_title ? ` ⇄ ${swap.offered_title}` : ''}
           </Text>
         </View>
       </View>
@@ -612,6 +699,29 @@ export default function ChatScreen({ navigation }: Props) {
               </Text>
             </>
           ) : null}
+        </View>
+      )}
+
+      {/* Quiet for a week */}
+      {quiet && (
+        <View style={{ marginHorizontal: 12, marginTop: 8, padding: 12, borderRadius: 12, backgroundColor: ink.surface }}>
+          <Text style={{ fontSize: 14, fontWeight: '600', color: ink.strong, textAlign: 'center', marginBottom: 10 }}>
+            It's been quiet for a week. Still swapping?
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <TouchableOpacity
+              onPress={() => setShowEndModal(true)}
+              style={{ flex: 1, paddingVertical: 8, borderRadius: 8, alignItems: 'center', borderWidth: 1, borderColor: ink.border }}
+            >
+              <Text style={{ fontSize: 14, fontWeight: '600', color: ink.body }}>End swap</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={handleKeepOpen}
+              style={{ flex: 1, paddingVertical: 8, borderRadius: 8, alignItems: 'center', backgroundColor: '#38B6FF' }}
+            >
+              <Text style={{ fontSize: 14, fontWeight: '600', color: '#fff' }}>Keep going</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       )}
 
@@ -665,8 +775,23 @@ export default function ChatScreen({ navigation }: Props) {
           </TouchableOpacity>
         )}
 
+        {!ended && !keyboardVisible && (
+          <TouchableOpacity onPress={() => setShowEndModal(true)} style={{ alignItems: 'center', paddingVertical: 10 }}>
+            <Text style={{ fontSize: 14, color: ink.muted }}>Didn't work out? End without swapping</Text>
+          </TouchableOpacity>
+        )}
+
         {/* Message input */}
-        {anyoneConfirmed ? (
+        {ended ? (
+          <View style={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 60, borderTopWidth: 1, borderColor: ink.hairline, backgroundColor: ink.surface }}>
+            <Text style={{ fontSize: 15, fontWeight: '600', color: ink.strong, textAlign: 'center' }}>
+              {swap.ended_by === session?.user.id ? 'You ended this swap' : 'This swap was ended'}
+            </Text>
+            <Text style={{ fontSize: 14, color: ink.muted, textAlign: 'center', marginTop: 4 }}>
+              No swap was counted.{swap.post?.availability === 'available' ? ' The book is still available.' : ''}
+            </Text>
+          </View>
+        ) : anyoneConfirmed ? (
           <View className="px-4 border-t border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800" style={{ paddingTop: 16, paddingBottom: keyboardVisible ? 16 : 60 }}>
             <Text style={{ fontSize: 14, color: ink.muted, textAlign: 'center' }}>
               {myConfirmation
@@ -717,6 +842,14 @@ export default function ChatScreen({ navigation }: Props) {
           onSkip={() => { setShowRatingModal(false); navigation.goBack(); }}
         />
       )}
+
+      <EndSwapModal
+        visible={showEndModal && !ended}
+        otherUsername={otherUser?.username}
+        submitting={ending}
+        onEnd={handleEndSwap}
+        onCancel={() => setShowEndModal(false)}
+      />
 
       {session?.user.id && (
         <MeetupModal

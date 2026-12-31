@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   ScrollView,
   Alert,
-  StyleSheet,
+  TextInput,
   Linking,
 } from 'react-native';
 import SafeAreaView from '../../components/SafeAreaView';
@@ -23,6 +23,9 @@ import { useAuthStore } from '../../store/authStore';
 import { Camera, ArrowLeft } from 'phosphor-react-native';
 import { fonts } from '../../theme/fonts';
 import { Condition, SwapType } from '../../models/Post';
+import { GENRES } from '../../constants/genres';
+import { useThemeColors } from '../../theme/colors';
+import KeyboardAvoider from '../../components/KeyboardAvoider';
 
 interface Props {
   navigation: any;
@@ -36,18 +39,7 @@ const CONDITIONS: { value: Condition; label: string }[] = [
   { value: 'poor', label: 'Poor' },
 ];
 
-const GENRES = [
-  'Fiction',
-  'Non-Fiction',
-  'Mystery',
-  'Romance',
-  'Sci-Fi',
-  'Fantasy',
-  'Biography',
-  'Self-Help',
-  'History',
-  'Other',
-];
+const MAX_OPEN_TO = 3;
 
 const SWAP_TYPES: { value: SwapType; label: string }[] = [
   { value: 'trade', label: 'Trade' },
@@ -56,6 +48,7 @@ const SWAP_TYPES: { value: SwapType; label: string }[] = [
 ];
 
 export default function SwapPostScreen({ navigation }: Props) {
+  const ink = useThemeColors();
   const session = useAuthStore((state) => state.session);
   const setHasPosted = useAuthStore((state) => state.setHasPosted);
 
@@ -65,6 +58,8 @@ export default function SwapPostScreen({ navigation }: Props) {
   const [condition, setCondition] = useState<Condition | null>(null);
   const [genre, setGenre] = useState<string | null>(null);
   const [swapType, setSwapType] = useState<SwapType>('trade');
+  const [openTo, setOpenTo] = useState<string[] | null>(null); // null = not said, [] = anything
+  const [openToNote, setOpenToNote] = useState('');
   const [loading, setLoading] = useState(false);
 
   const pickerOptions: ImagePicker.ImagePickerOptions = {
@@ -116,6 +111,16 @@ export default function SwapPostScreen({ navigation }: Props) {
     ]);
   };
 
+  const toggleOpenTo = (genre: string) => {
+    const current = openTo ?? [];
+    if (current.includes(genre)) {
+      const rest = current.filter((g) => g !== genre);
+      setOpenTo(rest.length > 0 ? rest : null);
+    } else if (current.length < MAX_OPEN_TO) {
+      setOpenTo([...current, genre]);
+    }
+  };
+
   const handlePost = async () => {
     if (!book || !bookImage || !condition || !genre || !session) {
       Alert.alert('Error', 'Please fill in all required fields');
@@ -162,6 +167,11 @@ export default function SwapPostScreen({ navigation }: Props) {
         condition,
         genre,
         swap_type: swapType,
+        // Only trades get a book back
+        ...(swapType === 'trade' && {
+          open_to_genres: openTo,
+          open_to_note: openToNote.trim() || null,
+        }),
         availability: 'available',
         location,
       });
@@ -210,6 +220,7 @@ export default function SwapPostScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView className="flex-1 bg-white dark:bg-gray-900">
+      <KeyboardAvoider className="flex-1">
       <ScrollView className="flex-1" keyboardShouldPersistTaps="handled">
         <View className="px-6 pt-4 pb-10">
           <TouchableOpacity onPress={() => navigation.goBack()} className="mb-6">
@@ -327,6 +338,42 @@ export default function SwapPostScreen({ navigation }: Props) {
             ))}
           </View>
 
+          {/* Open to */}
+          {swapType === 'trade' && (
+            <View className="mb-6">
+              <Text className="text-sm font-semibold mb-1 text-black dark:text-white">Open to (optional)</Text>
+              <Text className="text-sm mb-3 text-gray-500 dark:text-gray-400">
+                What would you like in return? Pick up to {MAX_OPEN_TO} genres.
+              </Text>
+              <View className="flex-row flex-wrap mb-2">
+                {['Anything', ...GENRES].map((g) => {
+                  const anything = g === 'Anything';
+                  const selected = anything ? openTo?.length === 0 : !!openTo?.includes(g);
+                  const full = !anything && !selected && openTo?.length === MAX_OPEN_TO;
+                  return (
+                    <TouchableOpacity
+                      key={g}
+                      onPress={() => (anything ? setOpenTo(selected ? null : []) : toggleOpenTo(g))}
+                      disabled={full}
+                      style={{ opacity: full ? 0.4 : 1 }}
+                      className={`px-4 py-2 rounded-full mr-2 mb-2 ${selected ? 'bg-primary' : 'bg-gray-100 dark:bg-gray-800'}`}
+                    >
+                      <Text className={selected ? 'text-white' : 'text-gray-700 dark:text-gray-300'}>{g}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+              <TextInput
+                value={openToNote}
+                onChangeText={setOpenToNote}
+                placeholder="Anything by Octavia Butler, no hardbacks..."
+                placeholderTextColor={ink.subtle}
+                maxLength={140}
+                style={{ borderWidth: 1, borderColor: ink.border, borderRadius: 12, padding: 14, fontSize: 16, color: ink.strong }}
+              />
+            </View>
+          )}
+
           {/* Post Button */}
           <TouchableOpacity
             onPress={handlePost}
@@ -341,18 +388,7 @@ export default function SwapPostScreen({ navigation }: Props) {
           </TouchableOpacity>
         </View>
       </ScrollView>
+      </KeyboardAvoider>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  isbnInput: {
-    borderWidth: 1,
-    borderColor: '#d1d5db',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    fontSize: 16,
-    marginBottom: 16,
-  },
-});

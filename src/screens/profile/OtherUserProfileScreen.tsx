@@ -68,7 +68,7 @@ export default function OtherUserProfileScreen({ navigation }: Props) {
     try {
       const { data: userData, error: userError } = await supabase
         .from('users')
-        .select('*')
+        .select('id, username, avatar_url, city, bio, avg_rating, total_swaps, created_at')
         .eq('id', userId)
         .single();
 

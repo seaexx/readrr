@@ -23,6 +23,9 @@ Notifications.setNotificationHandler({
   }),
 });
 
+// This phone's token, kept so signing out can remove it.
+let currentToken: string | null = null;
+
 // Register device for push notifications and save token to DB
 export async function registerForPushNotifications(userId: string): Promise<void> {
   try {
@@ -55,10 +58,12 @@ export async function registerForPushNotifications(userId: string): Promise<void
       })
     ).data;
 
+    // The DB moves the token somewhere other users can't read (029).
     await supabase
       .from('users')
       .update({ fcm_token: token })
       .eq('id', userId);
+    currentToken = token;
   } catch (error: any) {
     // Missing projectId before `eas init` is expected in Expo Go — not a crash
     if (error?.message?.includes('projectId')) {
@@ -69,7 +74,19 @@ export async function registerForPushNotifications(userId: string): Promise<void
   }
 }
 
-// Send a push notification and save it to the in-app notifications table
+// Stop this phone getting the account's pushes. Call before signing out.
+export async function unregisterPushNotifications(): Promise<void> {
+  if (!currentToken) return;
+  try {
+    await supabase.rpc('remove_push_token', { token: currentToken });
+    currentToken = null;
+  } catch {
+    // Never block signing out
+  }
+}
+
+// Notify another user. Saving the row also sends the push, from the database
+// (029), because phones can't read each other's push tokens.
 export async function sendPushNotification(
   toUserId: string,
   title: string,
@@ -77,38 +94,13 @@ export async function sendPushNotification(
   data?: Record<string, any>
 ): Promise<void> {
   try {
-    // Save to in-app notifications table
-    await supabase.from('notifications').insert({
+    const { error } = await supabase.from('notifications').insert({
       user_id: toUserId,
       title,
       body,
       data: data || {},
     });
-
-    // Send push via Expo
-    const { data: user } = await supabase
-      .from('users')
-      .select('fcm_token')
-      .eq('id', toUserId)
-      .single();
-
-    if (!user?.fcm_token) return;
-
-    await fetch('https://exp.host/--/api/v2/push/send', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
-      body: JSON.stringify({
-        to: user.fcm_token,
-        title,
-        body,
-        data: data || {},
-        sound: 'default',
-        priority: 'high',
-      }),
-    });
+    if (error) throw error;
   } catch (error) {
     console.error('Send push notification error:', error);
   }
